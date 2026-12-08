@@ -175,12 +175,15 @@ mod tests {
     use serde_json::json;
 
     use crate::commands::common::{test_env_defaults, DEVCONTAINER_CONTAINER_DATA_FOLDER};
+    use crate::host_platform::HostPlatform;
     use crate::process_runner::{ProcessLogLevel, ProcessRequest};
     use crate::test_support::{unique_temp_dir, write_executable_script};
 
     use super::{
         dotfiles::dotfiles_install_command,
-        requests::{host_lifecycle_request, lifecycle_exec_args},
+        requests::{
+            host_lifecycle_request, host_lifecycle_request_for_platform, lifecycle_exec_args,
+        },
         run_initialize_command, run_lifecycle_commands, run_process_group,
         selection::{lifecycle_command_group, selected_lifecycle_steps},
         LifecycleCommand, LifecycleMode, LifecycleStep,
@@ -382,21 +385,109 @@ mod tests {
     }
 
     #[test]
+    fn host_lifecycle_request_uses_posix_shell_on_posix_hosts() {
+        let request = host_lifecycle_request_for_platform(
+            &[],
+            std::path::Path::new("/workspace"),
+            LifecycleCommand::Shell("echo hello".to_string()),
+            HostPlatform::Posix,
+            Some("C:\\Windows\\system32\\cmd.exe".to_string()),
+        );
+
+        assert_eq!(request.program, "/bin/sh");
+        assert_eq!(
+            request.args,
+            vec!["-c".to_string(), "echo hello".to_string()]
+        );
+    }
+
+    #[test]
+    fn host_lifecycle_request_uses_comspec_shell_on_windows_hosts() {
+        let request = host_lifecycle_request_for_platform(
+            &[],
+            std::path::Path::new("C:\\workspace"),
+            LifecycleCommand::Shell("echo hello".to_string()),
+            HostPlatform::Windows,
+            Some("C:\\Windows\\system32\\cmd.exe".to_string()),
+        );
+
+        assert_eq!(request.program, "C:\\Windows\\system32\\cmd.exe");
+        assert_eq!(
+            request.args,
+            vec!["/c".to_string(), "echo hello".to_string()]
+        );
+        assert_eq!(
+            request.cwd.as_deref(),
+            Some(std::path::Path::new("C:\\workspace"))
+        );
+    }
+
+    #[test]
+    fn host_lifecycle_request_falls_back_to_cmd_exe_without_comspec() {
+        for comspec in [None, Some(String::new())] {
+            let request = host_lifecycle_request_for_platform(
+                &[],
+                std::path::Path::new("C:\\workspace"),
+                LifecycleCommand::Shell("echo hello".to_string()),
+                HostPlatform::Windows,
+                comspec,
+            );
+
+            assert_eq!(request.program, "cmd.exe");
+            assert_eq!(
+                request.args,
+                vec!["/c".to_string(), "echo hello".to_string()]
+            );
+        }
+    }
+
+    #[test]
+    fn host_lifecycle_request_uses_windows_separators_for_exec_program_on_windows_hosts() {
+        let command =
+            || LifecycleCommand::Exec(vec!["./scripts/init.cmd".to_string(), "a/b".to_string()]);
+        let windows = host_lifecycle_request_for_platform(
+            &[],
+            std::path::Path::new("C:\\workspace"),
+            command(),
+            HostPlatform::Windows,
+            None,
+        );
+        let posix = host_lifecycle_request_for_platform(
+            &[],
+            std::path::Path::new("/workspace"),
+            command(),
+            HostPlatform::Posix,
+            None,
+        );
+
+        assert_eq!(windows.program, ".\\scripts\\init.cmd");
+        assert_eq!(windows.args, vec!["a/b".to_string()]);
+        assert_eq!(posix.program, "./scripts/init.cmd");
+    }
+
+    #[test]
     fn run_initialize_command_executes_host_shell_commands_in_workspace() {
         let root = unique_temp_dir("devcontainer-lifecycle-test");
         fs::create_dir_all(&root).expect("workspace");
+        let command = if cfg!(windows) {
+            "echo initialized> initialize-marker"
+        } else {
+            "printf initialized > initialize-marker"
+        };
 
         run_initialize_command(
             &[],
             &json!({
-                "initializeCommand": "printf initialized > initialize-marker"
+                "initializeCommand": command
             }),
             &root,
         )
         .expect("initialize command");
 
         assert_eq!(
-            fs::read_to_string(root.join("initialize-marker")).expect("marker"),
+            fs::read_to_string(root.join("initialize-marker"))
+                .expect("marker")
+                .trim_end(),
             "initialized"
         );
 

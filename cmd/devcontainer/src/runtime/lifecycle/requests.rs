@@ -6,6 +6,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::commands::common;
+use crate::host_platform::HostPlatform;
 use crate::process_runner::ProcessRequest;
 
 use super::super::context::configured_user;
@@ -48,21 +49,51 @@ pub(super) fn host_lifecycle_request(
     workspace_folder: &Path,
     command: LifecycleCommand,
 ) -> ProcessRequest {
-    match command {
-        LifecycleCommand::Shell(command) => common::runtime_process_request(
-            args,
-            "/bin/sh".to_string(),
-            vec!["-c".to_string(), command],
-            Some(workspace_folder.to_path_buf()),
+    host_lifecycle_request_for_platform(
+        args,
+        workspace_folder,
+        command,
+        HostPlatform::current(),
+        std::env::var("ComSpec").ok(),
+    )
+}
+
+/// Builds a host-side lifecycle process request. Mirrors upstream
+/// `runInitializeCommand`: string commands run through `/bin/sh -c` on POSIX
+/// hosts and through `%ComSpec% /c` (falling back to `cmd.exe`) on Windows,
+/// where array commands also have `/` in the program path turned into `\`.
+pub(super) fn host_lifecycle_request_for_platform(
+    args: &[String],
+    workspace_folder: &Path,
+    command: LifecycleCommand,
+    platform: HostPlatform,
+    comspec: Option<String>,
+) -> ProcessRequest {
+    let (program, request_args) = match command {
+        LifecycleCommand::Shell(command) if platform.is_windows() => (
+            comspec
+                .filter(|value| !value.is_empty())
+                .unwrap_or_else(|| "cmd.exe".to_string()),
+            vec!["/c".to_string(), command],
         ),
+        LifecycleCommand::Shell(command) => {
+            ("/bin/sh".to_string(), vec!["-c".to_string(), command])
+        }
         LifecycleCommand::Exec(parts) => {
             let mut parts = parts.into_iter();
-            common::runtime_process_request(
-                args,
-                parts.next().unwrap_or_default(),
-                parts.collect(),
-                Some(workspace_folder.to_path_buf()),
-            )
+            let program = parts.next().unwrap_or_default();
+            let program = if platform.is_windows() {
+                program.replace('/', "\\")
+            } else {
+                program
+            };
+            (program, parts.collect())
         }
-    }
+    };
+    common::runtime_process_request(
+        args,
+        program,
+        request_args,
+        Some(workspace_folder.to_path_buf()),
+    )
 }
