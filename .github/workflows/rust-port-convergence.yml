@@ -98,10 +98,17 @@ jobs:
             runner: ubuntu-latest
             rust_target: x86_64-unknown-linux-gnu
             pypi_wheel_builder: manylinux
+            archive_ext: tar.gz
           - target: darwin-arm64
             runner: macos-15
             rust_target: aarch64-apple-darwin
             pypi_wheel_builder: host
+            archive_ext: tar.gz
+          - target: windows-x64
+            runner: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            pypi_wheel_builder: host
+            archive_ext: zip
     runs-on: ${{ matrix.runner }}
     env:
       DIST_VERSION: 0.31.0
@@ -160,12 +167,13 @@ jobs:
         with:
           name: pr-smoke-${{ matrix.target }}
           path: |
-            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.tar.gz
-            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.tar.gz.sha256
+            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.${{ matrix.archive_ext }}
+            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.${{ matrix.archive_ext }}.sha256
             dist/wheels/*.whl
             scripts/standalone/archive-smoke.sh
             scripts/standalone/pypi-wheel-smoke.sh
             scripts/standalone/smoke.sh
+            scripts/standalone/windows-smoke.ps1
           if-no-files-found: error
 
   artifact-smoke:
@@ -225,6 +233,64 @@ jobs:
           chmod +x "$harness"/*.sh
           "$harness/archive-smoke.sh" "$archive"
           "$harness/pypi-wheel-smoke.sh" "${wheels[0]}"
+
+  artifact-smoke-windows:
+    if: github.event_name == 'pull_request'
+    name: Isolated Package Smoke (windows-x64)
+    needs: artifact-build
+    runs-on: windows-latest
+    steps:
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Download artifact smoke bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-smoke-windows-x64
+          path: ${{ runner.temp }}/devcontainer-artifact-smoke
+
+      - name: Verify source checkout is absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source_path in .git Cargo.toml cmd; do
+            if [[ -e "$GITHUB_WORKSPACE/$source_path" ]]; then
+              echo "isolated smoke workspace contains repository path: $source_path" >&2
+              exit 1
+            fi
+          done
+
+      - name: Smoke packaged archive and wheel
+        shell: pwsh
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP 'devcontainer-artifact-smoke'
+          $wheels = @(Get-ChildItem -Path (Join-Path $bundle 'dist/wheels') -Filter '*.whl' -File)
+          if ($wheels.Count -ne 1) {
+            throw "expected exactly one wheel in $bundle/dist/wheels, found $($wheels.Count)"
+          }
+          & (Join-Path $bundle 'scripts/standalone/windows-smoke.ps1') `
+            -Archive (Join-Path $bundle 'target/distrib/devcontainer-x86_64-pc-windows-msvc.zip') `
+            -Wheel $wheels[0].FullName
+
+  rust-windows:
+    name: Rust Windows Checks
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: clippy
+
+      - name: Rust clippy
+        run: cargo clippy --manifest-path cmd/devcontainer/Cargo.toml --locked --all-targets --all-features -- -D warnings
+
+      - name: Rust tests
+        run: cargo test --manifest-path cmd/devcontainer/Cargo.toml --locked
 
   network-smoke:
     name: Outbound Network Smoke

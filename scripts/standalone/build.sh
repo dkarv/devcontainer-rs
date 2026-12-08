@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
   echo "usage: $0 <target>" >&2
-  echo "example targets: linux-x64, linux-x64-musl, linux-arm64, linux-arm64-musl, darwin-x64, darwin-arm64" >&2
+  echo "example targets: linux-x64, linux-x64-musl, linux-arm64, linux-arm64-musl, darwin-x64, darwin-arm64, windows-x64" >&2
   exit 2
 fi
 
@@ -12,6 +12,7 @@ output="dist/standalone/devcontainer-${target}"
 crate_manifest="cmd/devcontainer/Cargo.toml"
 
 rust_target=""
+binary_suffix=""
 case "$target" in
   linux-x64)
     ;;
@@ -26,6 +27,11 @@ case "$target" in
     ;;
   darwin-x64|darwin-arm64)
     ;;
+  windows-x64)
+    rust_target="x86_64-pc-windows-msvc"
+    output="${output}.exe"
+    binary_suffix=".exe"
+    ;;
   *)
     echo "unsupported target: $target" >&2
     exit 2
@@ -36,7 +42,7 @@ mkdir -p dist/standalone
 
 if [[ -n "$rust_target" ]]; then
   cargo build --release --target "$rust_target" --manifest-path "$crate_manifest"
-  binary_path="cmd/devcontainer/target/${rust_target}/release/devcontainer"
+  binary_path="cmd/devcontainer/target/${rust_target}/release/devcontainer${binary_suffix}"
 else
   cargo build --release --manifest-path "$crate_manifest"
   binary_path="cmd/devcontainer/target/release/devcontainer"

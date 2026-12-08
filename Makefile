@@ -1,6 +1,7 @@
 .PHONY: tests \
 	rust-fmt \
 	rust-clippy \
+	rust-clippy-windows \
 	rust-check \
 	rust-doc \
 	docs-build \
@@ -60,6 +61,9 @@ rust-fmt:
 
 rust-clippy:
 	cargo clippy --manifest-path $(RUST_MANIFEST) --locked --all-targets --all-features -- -D warnings
+
+rust-clippy-windows:
+	cargo clippy --manifest-path $(RUST_MANIFEST) --locked --all-targets --all-features --target x86_64-pc-windows-msvc -- -D warnings
 
 rust-check:
 	cargo check --manifest-path $(RUST_MANIFEST) --locked --all-targets --all-features

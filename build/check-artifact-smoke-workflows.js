@@ -22,7 +22,7 @@ function workflowJob(workflow, name, workflowName) {
   );
 }
 
-function assertIsolatedSmokeJob(job, description) {
+function assertSourceIsolation(job, description) {
   assert.doesNotMatch(
     job,
     /uses:\s*actions\/checkout@/,
@@ -45,6 +45,10 @@ function assertIsolatedSmokeJob(job, description) {
       `${description} should reject the ${marker} source marker`,
     );
   }
+}
+
+function assertIsolatedSmokeJob(job, description) {
+  assertSourceIsolation(job, description);
   assert.match(
     job,
     /archive-smoke\.sh/,
@@ -54,6 +58,43 @@ function assertIsolatedSmokeJob(job, description) {
     job,
     /pypi-wheel-smoke\.sh/,
     `${description} should install and exercise the wheel`,
+  );
+}
+
+function assertIsolatedWindowsSmokeJob(job, description) {
+  assertSourceIsolation(job, description);
+  assert.match(
+    job,
+    /runs-on:\s*windows-latest/,
+    `${description} should run on a Windows runner`,
+  );
+  assert.match(
+    job,
+    /windows-smoke\.ps1[\s\S]*-Archive[\s\S]*\.zip/,
+    `${description} should exercise the cargo-dist zip archive`,
+  );
+  assert.match(
+    job,
+    /windows-smoke\.ps1[\s\S]*-Wheel/,
+    `${description} should install and exercise the wheel`,
+  );
+}
+
+function assertWindowsBuildEntry(buildJob, description) {
+  assert.match(
+    buildJob,
+    /- target:\s*windows-x64\n\s+runner:\s*windows-latest\n\s+rust_target:\s*x86_64-pc-windows-msvc\n/,
+    `${description} should build the Windows x64 MSVC target`,
+  );
+  assert.match(
+    buildJob,
+    /devcontainer-\$\{\{ matrix\.rust_target \}\}\.\$\{\{ matrix\.archive_ext \}\}/,
+    `${description} should upload the per-target archive extension`,
+  );
+  assert.match(
+    buildJob,
+    /scripts\/standalone\/windows-smoke\.ps1/,
+    `${description} should bundle the Windows smoke harness`,
   );
 }
 
@@ -88,6 +129,21 @@ assert.match(
   "PR smoke jobs should depend on package builds",
 );
 assertIsolatedSmokeJob(prSmokeJob, "PR artifact smoke job");
+assertWindowsBuildEntry(prBuildJob, "PR artifact builds");
+assertIsolatedWindowsSmokeJob(
+  workflowJob(prWorkflow, "artifact-smoke-windows", prWorkflowName),
+  "PR Windows artifact smoke job",
+);
+assert.match(
+  workflowJob(prWorkflow, "artifact-smoke-windows", prWorkflowName),
+  /needs:\s*artifact-build/,
+  "PR Windows smoke should depend on package builds",
+);
+assert.match(
+  workflowJob(prWorkflow, "rust-windows", prWorkflowName),
+  /runs-on:\s*windows-latest[\s\S]*cargo clippy[\s\S]*cargo test/,
+  "PR checks should lint and test the crate on Windows",
+);
 
 const releaseWorkflowName = "devcontainer-release.yml";
 const releaseWorkflow = readWorkflow(releaseWorkflowName);
@@ -116,6 +172,11 @@ assert.match(
 );
 assertIsolatedSmokeJob(releaseSmokeJob, "release artifact smoke job");
 assertIsolatedSmokeJob(releaseMuslSmokeJob, "release musl smoke job");
+assertWindowsBuildEntry(releaseBuildJob, "release builds");
+assertIsolatedWindowsSmokeJob(
+  workflowJob(releaseWorkflow, "artifact-smoke-windows", releaseWorkflowName),
+  "release Windows smoke job",
+);
 assert.match(
   releaseMuslSmokeJob,
   /ghcr\.io\/astral-sh\/uv:python3\.12-alpine/,
@@ -128,16 +189,20 @@ assert.match(
 );
 assert.match(
   publishJob,
-  /needs:\s*\[prepare, build, artifact-smoke, artifact-smoke-musl\]/,
-  "publication should wait for GNU, musl, and macOS artifact smoke jobs",
+  /needs:\s*\[prepare, build, artifact-smoke, artifact-smoke-musl, artifact-smoke-windows\]/,
+  "publication should wait for GNU, musl, macOS, and Windows artifact smoke jobs",
 );
 assert.match(
   publishJob,
   /pattern:\s*release-smoke-\*/,
   "publication should download only release candidate bundles",
 );
-assert.match(
-  publishJob,
-  /-name '\*\.tar\.gz'.*-o -name '\*\.tar\.gz\.sha256'.*-o -name '\*\.whl'/s,
-  "publication should filter harness files out of release assets",
-);
+for (const pattern of [
+  /-name '\*\.tar\.gz' -o -name '\*\.tar\.gz\.sha256' -o -name '\*\.zip' -o -name '\*\.zip\.sha256' -o -name '\*\.whl'[\s\S]*-name '\*\.tar\.gz' -o -name '\*\.tar\.gz\.sha256' -o -name '\*\.zip' -o -name '\*\.zip\.sha256' -o -name '\*\.whl'/,
+]) {
+  assert.match(
+    publishJob,
+    pattern,
+    "publication should publish tar.gz, zip, checksum, and wheel assets and filter harness files",
+  );
+}

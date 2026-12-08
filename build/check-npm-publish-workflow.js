@@ -51,7 +51,7 @@ assert.match(
 );
 assert.match(
   releaseJob,
-  /needs:\s*\[prepare, build, artifact-smoke, artifact-smoke-musl\]/,
+  /needs:\s*\[prepare, build, artifact-smoke, artifact-smoke-musl, artifact-smoke-windows\]/,
   "release publication should wait for every isolated smoke job",
 );
 assert.doesNotMatch(
@@ -138,6 +138,16 @@ assert.match(
   npmJob,
   /dist\/npm\/devcontainer-rs-devcontainer-linux-arm64-musl\b/,
   "npm publish job should publish the Linux arm64 musl native package",
+);
+assert.match(
+  buildJob,
+  /rust_target:\s*x86_64-pc-windows-msvc\b/,
+  "release build matrix should include Windows x64 artifacts",
+);
+assert.match(
+  npmJob,
+  /dist\/npm\/devcontainer-rs-devcontainer-win32-x64\b/,
+  "npm publish job should publish the Windows x64 native package",
 );
 assert.doesNotMatch(
   npmJob,

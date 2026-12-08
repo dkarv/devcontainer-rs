@@ -4,7 +4,7 @@
 
 - GitHub Releases is the active distribution channel.
 - `dist-workspace.toml` is the release artifact baseline for cargo-dist.
-- `.github/workflows/devcontainer-release.yml` builds release archives for Linux x64 (glibc), Linux x64 (musl), Linux arm64 (glibc), Linux arm64 (musl), macOS x64, and macOS arm64 with cargo-dist.
+- `.github/workflows/devcontainer-release.yml` builds release archives for Linux x64 (glibc), Linux x64 (musl), Linux arm64 (glibc), Linux arm64 (musl), macOS x64, macOS arm64, and Windows x64 (MSVC) with cargo-dist. Unix archives are `.tar.gz`; the Windows archive is a `.zip` containing `devcontainer.exe`.
 - Each release artifact currently includes a compressed archive and a SHA-256 checksum file.
 - npm publishes two wrapper entrypoints:
   - `devcontainer-rs` for `npx devcontainer-rs`
@@ -18,7 +18,7 @@
 
 Package smoke tests run after the build job uploads its cargo-dist archive, wheel, and self-contained smoke harness. The smoke job starts on a fresh runner, does not check out the repository, downloads the bundle under the runner's temporary directory, and fails if repository source markers are present. This catches runtime dependencies on compile-time or checkout-relative paths that an in-repository smoke test can hide.
 
-Pull requests exercise representative Linux x64 GNU and macOS arm64 packages through this boundary. The release workflow exercises every supported archive and wheel before publication; musl packages run inside Alpine with only the downloaded bundle mounted. GitHub Release, PyPI, and npm publication cannot start until those jobs pass.
+Pull requests exercise representative Linux x64 GNU, macOS arm64, and Windows x64 packages through this boundary. The release workflow exercises every supported archive and wheel before publication; musl packages run inside Alpine with only the downloaded bundle mounted. Windows packages run `scripts/standalone/windows-smoke.ps1`, which checks native path reporting, case-insensitive `${localEnv:...}` lookups, and `initializeCommand` running through `cmd.exe` against a batch-file fake engine, because the POSIX smoke harness's shell-script fake engines cannot run on Windows. GitHub Release, PyPI, and npm publication cannot start until those jobs pass.
 
 ## npm install flow
 
@@ -50,6 +50,7 @@ The initial PyPI wheel set matches the standalone release targets:
 - Linux arm64 musl (`musllinux_1_2_aarch64`)
 - macOS x64
 - macOS arm64
+- Windows x64 (`win_amd64`)
 
 ## Homebrew install flow
 
@@ -69,6 +70,8 @@ Homebrew maps the backing repository `jooh/homebrew-tap` to the tap shorthand `j
 - `scripts/standalone/build.sh <target>` builds the Rust release binary and places it under `dist/standalone/`. Supported Linux targets are `linux-x64`, `linux-x64-musl`, `linux-arm64`, and `linux-arm64-musl`.
 - `scripts/standalone/build-linux-x64-musl.sh` and `scripts/standalone/build-linux-arm64-musl.sh` build musl artifacts for older-glibc distro compatibility.
 - `scripts/standalone/smoke.sh <binary>` runs the repo-owned smoke commands from temporary working, home, and temp directories rather than the checkout.
+- `scripts/standalone/windows-smoke.ps1 -Archive <zip> -Wheel <whl>` (or `-Binary <exe>`) smokes Windows packages on a Windows host.
+- `make rust-clippy-windows` lints every target for `x86_64-pc-windows-msvc` from a non-Windows host; it needs `rustup target add x86_64-pc-windows-msvc`. CI runs clippy and the test suite natively on Windows; tests that drive POSIX shell test doubles are ignored there.
 - `scripts/standalone/archive-smoke.sh <archive>` extracts a cargo-dist archive, requires exactly one packaged `devcontainer` executable, and runs the standalone smoke against it.
 - `~/.cargo/bin/dist build --artifacts=local --target <triple> --allow-dirty` builds the cargo-dist archive into `target/distrib/`.
 - `node build/prepare-npm-packages.js --artifacts-dir target/distrib --output-dir dist/npm` stages the publishable npm wrapper/native packages from dist outputs.

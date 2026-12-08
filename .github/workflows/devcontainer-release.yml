@@ -61,36 +61,49 @@ jobs:
             pypi_wheel_builder: manylinux
             pypi_compatibility: pypi
             pypi_manylinux_container: quay.io/pypa/manylinux2014_x86_64
+            archive_ext: tar.gz
           - target: linux-x64-musl
             runner: ubuntu-latest
             rust_target: x86_64-unknown-linux-musl
             pypi_wheel_builder: host
             pypi_compatibility: musllinux_1_2
             pypi_manylinux_container: ''
+            archive_ext: tar.gz
           - target: linux-arm64
             runner: ubuntu-24.04-arm
             rust_target: aarch64-unknown-linux-gnu
             pypi_wheel_builder: manylinux
             pypi_compatibility: pypi
             pypi_manylinux_container: quay.io/pypa/manylinux2014_aarch64
+            archive_ext: tar.gz
           - target: linux-arm64-musl
             runner: ubuntu-24.04-arm
             rust_target: aarch64-unknown-linux-musl
             pypi_wheel_builder: host
             pypi_compatibility: musllinux_1_2
             pypi_manylinux_container: ''
+            archive_ext: tar.gz
           - target: darwin-x64
             runner: macos-15-intel
             rust_target: x86_64-apple-darwin
             pypi_wheel_builder: host
             pypi_compatibility: pypi
             pypi_manylinux_container: ''
+            archive_ext: tar.gz
           - target: darwin-arm64
             runner: macos-15
             rust_target: aarch64-apple-darwin
             pypi_wheel_builder: host
             pypi_compatibility: pypi
             pypi_manylinux_container: ''
+            archive_ext: tar.gz
+          - target: windows-x64
+            runner: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            pypi_wheel_builder: host
+            pypi_compatibility: pypi
+            pypi_manylinux_container: ''
+            archive_ext: zip
     runs-on: ${{ matrix.runner }}
     env:
       CARGO_TOML_PATH: cmd/devcontainer/Cargo.toml
@@ -166,12 +179,13 @@ jobs:
         with:
           name: release-smoke-${{ matrix.target }}
           path: |
-            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.tar.gz
-            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.tar.gz.sha256
+            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.${{ matrix.archive_ext }}
+            ${{ env.DIST_ARTIFACT_DIR }}/devcontainer-${{ matrix.rust_target }}.${{ matrix.archive_ext }}.sha256
             dist/wheels/*.whl
             scripts/standalone/archive-smoke.sh
             scripts/standalone/pypi-wheel-smoke.sh
             scripts/standalone/smoke.sh
+            scripts/standalone/windows-smoke.ps1
           if-no-files-found: error
 
   artifact-smoke:
@@ -297,8 +311,45 @@ jobs:
               wheel=$(find /bundle/dist/wheels -type f -name "*.whl" -print -quit) && \
               /bin/bash /bundle/scripts/standalone/pypi-wheel-smoke.sh "$wheel"'
 
+  artifact-smoke-windows:
+    needs: [prepare, build]
+    name: Isolated Release Smoke (windows-x64)
+    runs-on: windows-latest
+    steps:
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Download release smoke bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: release-smoke-windows-x64
+          path: ${{ runner.temp }}/devcontainer-artifact-smoke
+
+      - name: Verify source checkout is absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source_path in .git Cargo.toml cmd; do
+            if [[ -e "$GITHUB_WORKSPACE/$source_path" ]]; then
+              echo "isolated smoke workspace contains repository path: $source_path" >&2
+              exit 1
+            fi
+          done
+
+      - name: Smoke packaged archive and wheel
+        shell: pwsh
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP 'devcontainer-artifact-smoke'
+          $wheels = @(Get-ChildItem -Path (Join-Path $bundle 'dist/wheels') -Filter '*.whl' -File)
+          if ($wheels.Count -ne 1) {
+            throw "expected exactly one wheel in $bundle/dist/wheels, found $($wheels.Count)"
+          }
+          & (Join-Path $bundle 'scripts/standalone/windows-smoke.ps1') `
+            -Archive (Join-Path $bundle 'target/distrib/devcontainer-x86_64-pc-windows-msvc.zip') `
+            -Wheel $wheels[0].FullName
+
   release:
-    needs: [prepare, build, artifact-smoke, artifact-smoke-musl]
+    needs: [prepare, build, artifact-smoke, artifact-smoke-musl, artifact-smoke-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -332,7 +383,7 @@ jobs:
             fi
           done < <(
             find artifacts -type f \
-              \( -name '*.tar.gz' -o -name '*.tar.gz.sha256' -o -name '*.whl' \) \
+              \( -name '*.tar.gz' -o -name '*.tar.gz.sha256' -o -name '*.zip' -o -name '*.zip.sha256' -o -name '*.whl' \) \
               -print0
           )
 
@@ -344,7 +395,7 @@ jobs:
           tag='${{ needs.prepare.outputs.tag }}'
           mapfile -t release_files < <(
             find artifacts -type f \
-              \( -name '*.tar.gz' -o -name '*.tar.gz.sha256' -o -name '*.whl' \) \
+              \( -name '*.tar.gz' -o -name '*.tar.gz.sha256' -o -name '*.zip' -o -name '*.zip.sha256' -o -name '*.whl' \) \
               | sort
           )
 
@@ -493,5 +544,6 @@ jobs:
             dist/npm/devcontainer-rs-devcontainer-linux-x64-musl \
             dist/npm/devcontainer-rs-devcontainer-linux-arm64-gnu \
             dist/npm/devcontainer-rs-devcontainer-linux-arm64-musl \
+            dist/npm/devcontainer-rs-devcontainer-win32-x64 \
             dist/npm/devcontainer-rs \
             dist/npm/devcontainer-rs-cli
