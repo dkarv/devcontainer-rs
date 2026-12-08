@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+pub(crate) use crate::host_platform::HostPlatform;
+
 #[derive(Clone)]
 pub struct ConfigContext {
     pub workspace_folder: PathBuf,
@@ -23,10 +25,30 @@ fn parse_variable(input: &str) -> (&str, Vec<&str>) {
     }
 }
 
+/// Looks up an environment variable the way upstream does: Windows hosts match
+/// names case-insensitively, while other hosts require an exact match.
+fn lookup_env<'a>(
+    env: &'a HashMap<String, String>,
+    name: &str,
+    platform: HostPlatform,
+) -> Option<&'a String> {
+    env.get(name).or_else(|| {
+        platform
+            .is_windows()
+            .then(|| {
+                env.iter()
+                    .find(|(key, _)| key.eq_ignore_ascii_case(name))
+                    .map(|(_, value)| value)
+            })
+            .flatten()
+    })
+}
+
 fn replace_variable(
     variable: &str,
     context: Option<&ConfigContext>,
     container_env: Option<&HashMap<String, String>>,
+    platform: HostPlatform,
 ) -> Option<String> {
     let (name, args) = parse_variable(variable);
     match name {
@@ -59,9 +81,7 @@ fn replace_variable(
             .map(|value| devcontainer_id_for_labels(&value.id_labels)),
         "env" | "localEnv" => context.and_then(|value| {
             args.first().map(|variable_name| {
-                value
-                    .env
-                    .get(*variable_name)
+                lookup_env(&value.env, variable_name, platform)
                     .cloned()
                     .or_else(|| args.get(1).map(|default| (*default).to_string()))
                     .unwrap_or_default()
@@ -69,8 +89,7 @@ fn replace_variable(
         }),
         "containerEnv" => container_env.and_then(|value| {
             args.first().map(|variable_name| {
-                value
-                    .get(*variable_name)
+                lookup_env(value, variable_name, platform)
                     .cloned()
                     .or_else(|| args.get(1).map(|default| (*default).to_string()))
                     .unwrap_or_default()
@@ -84,6 +103,7 @@ fn substitute_string(
     input: &str,
     context: Option<&ConfigContext>,
     container_env: Option<&HashMap<String, String>>,
+    platform: HostPlatform,
 ) -> String {
     let mut output = String::with_capacity(input.len());
     let mut remaining = input;
@@ -99,7 +119,7 @@ fn substitute_string(
         };
 
         let variable = &after_start[..end_offset];
-        if let Some(replacement) = replace_variable(variable, context, container_env) {
+        if let Some(replacement) = replace_variable(variable, context, container_env, platform) {
             output.push_str(&replacement);
         } else {
             output.push_str("${");
@@ -166,6 +186,14 @@ fn encode_base32hex_lower(bytes: &[u8]) -> String {
 }
 
 pub fn substitute_local_context(value: &Value, context: &ConfigContext) -> Value {
+    substitute_local_context_for_platform(value, context, HostPlatform::current())
+}
+
+pub(crate) fn substitute_local_context_for_platform(
+    value: &Value,
+    context: &ConfigContext,
+    platform: HostPlatform,
+) -> Value {
     let mut resolved_context = context.clone();
     if let Some(container_workspace_folder) = context.container_workspace_folder.as_deref() {
         resolved_context.container_workspace_folder = Some(substitute_string(
@@ -177,18 +205,25 @@ pub fn substitute_local_context(value: &Value, context: &ConfigContext) -> Value
                 id_labels: context.id_labels.clone(),
             }),
             None,
+            platform,
         ));
     }
-    substitute_local_context_resolved(value, &resolved_context)
+    substitute_local_context_resolved(value, &resolved_context, platform)
 }
 
-fn substitute_local_context_resolved(value: &Value, context: &ConfigContext) -> Value {
+fn substitute_local_context_resolved(
+    value: &Value,
+    context: &ConfigContext,
+    platform: HostPlatform,
+) -> Value {
     match value {
-        Value::String(text) => Value::String(substitute_string(text, Some(context), None)),
+        Value::String(text) => {
+            Value::String(substitute_string(text, Some(context), None, platform))
+        }
         Value::Array(items) => Value::Array(
             items
                 .iter()
-                .map(|item| substitute_local_context_resolved(item, context))
+                .map(|item| substitute_local_context_resolved(item, context, platform))
                 .collect(),
         ),
         Value::Object(entries) => Value::Object(
@@ -197,7 +232,7 @@ fn substitute_local_context_resolved(value: &Value, context: &ConfigContext) -> 
                 .map(|(key, value)| {
                     (
                         key.clone(),
-                        substitute_local_context_resolved(value, context),
+                        substitute_local_context_resolved(value, context, platform),
                     )
                 })
                 .collect(),
@@ -207,18 +242,31 @@ fn substitute_local_context_resolved(value: &Value, context: &ConfigContext) -> 
 }
 
 pub fn substitute_container_env(value: &Value, env: &HashMap<String, String>) -> Value {
+    substitute_container_env_for_platform(value, env, HostPlatform::current())
+}
+
+pub(crate) fn substitute_container_env_for_platform(
+    value: &Value,
+    env: &HashMap<String, String>,
+    platform: HostPlatform,
+) -> Value {
     match value {
-        Value::String(text) => Value::String(substitute_string(text, None, Some(env))),
+        Value::String(text) => Value::String(substitute_string(text, None, Some(env), platform)),
         Value::Array(items) => Value::Array(
             items
                 .iter()
-                .map(|item| substitute_container_env(item, env))
+                .map(|item| substitute_container_env_for_platform(item, env, platform))
                 .collect(),
         ),
         Value::Object(entries) => Value::Object(
             entries
                 .iter()
-                .map(|(key, value)| (key.clone(), substitute_container_env(value, env)))
+                .map(|(key, value)| {
+                    (
+                        key.clone(),
+                        substitute_container_env_for_platform(value, env, platform),
+                    )
+                })
                 .collect(),
         ),
         _ => value.clone(),
@@ -233,8 +281,87 @@ mod tests {
     use serde_json::json;
 
     use super::{
-        encode_base32hex_lower, substitute_container_env, substitute_local_context, ConfigContext,
+        encode_base32hex_lower, substitute_container_env, substitute_container_env_for_platform,
+        substitute_local_context, substitute_local_context_for_platform, ConfigContext,
+        HostPlatform,
     };
+
+    fn demo_context(env: HashMap<String, String>) -> ConfigContext {
+        ConfigContext {
+            workspace_folder: PathBuf::from("/workspace/demo"),
+            env,
+            container_workspace_folder: None,
+            id_labels: HashMap::new(),
+        }
+    }
+
+    #[test]
+    fn local_env_lookup_is_case_insensitive_on_windows_hosts() {
+        let context = demo_context(HashMap::from([(
+            "UserProfile".to_string(),
+            "C:\\Users\\demo".to_string(),
+        )]));
+        let value = json!(["${localEnv:USERPROFILE}", "${env:userprofile}"]);
+
+        assert_eq!(
+            substitute_local_context_for_platform(&value, &context, HostPlatform::Windows),
+            json!(["C:\\Users\\demo", "C:\\Users\\demo"])
+        );
+        assert_eq!(
+            substitute_local_context_for_platform(&value, &context, HostPlatform::Posix),
+            json!(["", ""])
+        );
+    }
+
+    #[test]
+    fn local_env_lookup_prefers_exact_case_match_on_windows_hosts() {
+        let context = demo_context(HashMap::from([
+            ("Path".to_string(), "mixed".to_string()),
+            ("PATH".to_string(), "upper".to_string()),
+        ]));
+
+        assert_eq!(
+            substitute_local_context_for_platform(
+                &json!("${localEnv:PATH}"),
+                &context,
+                HostPlatform::Windows
+            ),
+            json!("upper")
+        );
+    }
+
+    #[test]
+    fn container_env_lookup_is_case_insensitive_on_windows_hosts() {
+        let env = HashMap::from([("HOME".to_string(), "/home/vscode".to_string())]);
+        let value = json!("${containerEnv:home:fallback}");
+
+        assert_eq!(
+            substitute_container_env_for_platform(&value, &env, HostPlatform::Windows),
+            json!("/home/vscode")
+        );
+        assert_eq!(
+            substitute_container_env_for_platform(&value, &env, HostPlatform::Posix),
+            json!("fallback")
+        );
+    }
+
+    #[test]
+    fn public_substitution_uses_the_current_host_platform() {
+        let context = demo_context(HashMap::from([("MiXeD".to_string(), "value".to_string())]));
+        let expected = if cfg!(windows) { "value" } else { "" };
+
+        assert_eq!(
+            substitute_local_context(&json!("${localEnv:mixed}"), &context),
+            json!(expected)
+        );
+        assert_eq!(
+            substitute_container_env(
+                &json!("${containerEnv:mixed}"),
+                &HashMap::from([("MiXeD".to_string(), "value".to_string())])
+            ),
+            json!(expected)
+        );
+    }
 
     #[test]
     fn local_substitution_preserves_unknown_and_unclosed_variables() {

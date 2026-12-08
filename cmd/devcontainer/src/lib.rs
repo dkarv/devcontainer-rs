@@ -8,6 +8,7 @@ use std::process::ExitCode;
 pub mod cli;
 pub mod commands;
 pub mod config;
+pub(crate) mod host_platform;
 pub mod output;
 pub mod process_runner;
 pub mod runtime;
