@@ -90,7 +90,7 @@ fn resolves_modern_config_path_from_workspace_folder() {
 
     assert_eq!(
         result.1,
-        fs::canonicalize(config).expect("failed to canonicalize")
+        crate::host_platform::canonicalize_path(config).expect("failed to canonicalize")
     );
     let _ = fs::remove_dir_all(root);
 }
@@ -140,7 +140,7 @@ fn resolves_relative_config_against_workspace_folder() {
 
     assert_eq!(
         result.1,
-        fs::canonicalize(config).expect("failed to canonicalize")
+        crate::host_platform::canonicalize_path(config).expect("failed to canonicalize")
     );
     let _ = fs::remove_dir_all(root);
 }
@@ -160,11 +160,11 @@ fn infers_workspace_root_for_nested_devcontainer_configs() {
 
     assert_eq!(
         workspace_folder,
-        fs::canonicalize(&root).expect("failed to canonicalize workspace")
+        crate::host_platform::canonicalize_path(&root).expect("failed to canonicalize workspace")
     );
     assert_eq!(
         config_file,
-        fs::canonicalize(config).expect("failed to canonicalize config")
+        crate::host_platform::canonicalize_path(config).expect("failed to canonicalize config")
     );
     let _ = fs::remove_dir_all(root);
 }
@@ -188,9 +188,9 @@ fn override_config_can_supply_configuration_without_workspace_devcontainer_file(
 
     assert_eq!(
         workspace_folder,
-        fs::canonicalize(&root).expect("failed to canonicalize workspace")
+        crate::host_platform::canonicalize_path(&root).expect("failed to canonicalize workspace")
     );
-    let expected_config = fs::canonicalize(&root)
+    let expected_config = crate::host_platform::canonicalize_path(&root)
         .expect("failed to canonicalize workspace")
         .join(".devcontainer")
         .join("devcontainer.json");

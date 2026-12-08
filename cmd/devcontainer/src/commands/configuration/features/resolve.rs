@@ -930,7 +930,7 @@ fn resolve_local_feature_path(config_root: &Path, feature_id: &str) -> PathBuf {
 }
 
 fn fs_path_string(path: &Path) -> String {
-    match path.canonicalize() {
+    match crate::host_platform::canonicalize_path(path) {
         Ok(path) => path,
         Err(_) => path.to_path_buf(),
     }

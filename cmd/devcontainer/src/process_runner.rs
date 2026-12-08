@@ -241,7 +241,7 @@ mod tests {
     fn run_process_applies_cwd_env_and_trace_logging() {
         let cwd = crate::test_support::unique_temp_dir("process-runner-cwd");
         std::fs::create_dir_all(&cwd).expect("cwd");
-        let expected_cwd = std::fs::canonicalize(&cwd).expect("canonical cwd");
+        let expected_cwd = crate::host_platform::canonicalize_path(&cwd).expect("canonical cwd");
         let result = run_process(&ProcessRequest {
             program: "/bin/sh".to_string(),
             args: vec![

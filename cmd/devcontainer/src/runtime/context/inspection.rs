@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 use std::env;
-use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -118,7 +117,8 @@ fn workspace_folder_from_args_with_current_dir(
 ) -> Result<Option<PathBuf>, String> {
     if let Some(workspace_folder) = common::parse_option_value(args, "--workspace-folder") {
         return Ok(Some(
-            fs::canonicalize(&workspace_folder).unwrap_or_else(|_| PathBuf::from(workspace_folder)),
+            crate::host_platform::canonicalize_path(&workspace_folder)
+                .unwrap_or_else(|_| PathBuf::from(workspace_folder)),
         ));
     }
     let workspace_folder = current_dir().map_err(|error| error.to_string())?;

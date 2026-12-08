@@ -52,7 +52,7 @@ pub(crate) fn resolve_read_configuration_path(
 
     let config_path = if override_config.is_some() {
         let expected = config::expected_config_path(&workspace_folder, explicit_config.as_deref());
-        fs::canonicalize(&expected).unwrap_or(expected)
+        crate::host_platform::canonicalize_path(&expected).unwrap_or(expected)
     } else {
         config::resolve_config_path(&workspace_folder, explicit_config.as_deref())?
     };
@@ -77,13 +77,13 @@ fn resolved_workspace_path(
     initial_workspace: PathBuf,
 ) -> PathBuf {
     if has_explicit_workspace {
-        fs::canonicalize(&workspace_folder).unwrap_or(workspace_folder)
+        crate::host_platform::canonicalize_path(&workspace_folder).unwrap_or(workspace_folder)
     } else if has_explicit_config {
         infer_workspace_folder_from_config(config_path)
     } else if let Some(override_config) = override_config {
         infer_workspace_folder_from_config(override_config)
     } else {
-        fs::canonicalize(&initial_workspace).unwrap_or(initial_workspace)
+        crate::host_platform::canonicalize_path(&initial_workspace).unwrap_or(initial_workspace)
     }
 }
 
@@ -94,7 +94,7 @@ fn infer_workspace_folder_from_config(config_path: &Path) -> PathBuf {
         .find(|path| path.file_name().and_then(|name| name.to_str()) == Some(".devcontainer"))
         .and_then(Path::parent)
         .unwrap_or(config_parent);
-    match fs::canonicalize(workspace) {
+    match crate::host_platform::canonicalize_path(workspace) {
         Ok(path) => path,
         Err(_) => workspace.to_path_buf(),
     }
@@ -192,7 +192,9 @@ pub(crate) fn resolve_override_config_path(args: &[String]) -> Result<Option<Pat
             resolved.display()
         ));
     }
-    Ok(Some(fs::canonicalize(&resolved).unwrap_or(resolved)))
+    Ok(Some(
+        crate::host_platform::canonicalize_path(&resolved).unwrap_or(resolved),
+    ))
 }
 
 #[cfg(test)]
@@ -237,7 +239,7 @@ mod tests {
             load_resolved_config(&workspace_args).expect("environment config");
         assert_eq!(
             selected_config,
-            fs::canonicalize(&env_config).expect("canonical env config")
+            crate::host_platform::canonicalize_path(&env_config).expect("canonical env config")
         );
         assert_eq!(selected["image"], "env");
 
@@ -250,7 +252,8 @@ mod tests {
         let (_, selected_config, selected) = load_resolved_config(&cli_args).expect("CLI config");
         assert_eq!(
             selected_config,
-            fs::canonicalize(&default_config).expect("canonical default config")
+            crate::host_platform::canonicalize_path(&default_config)
+                .expect("canonical default config")
         );
         assert_eq!(selected["image"], "default");
 
@@ -261,7 +264,7 @@ mod tests {
             load_resolved_config(&workspace_args).expect("absolute environment config");
         assert_eq!(
             selected_config,
-            fs::canonicalize(&env_config).expect("canonical env config")
+            crate::host_platform::canonicalize_path(&env_config).expect("canonical env config")
         );
         assert_eq!(selected["image"], "env");
 
@@ -271,7 +274,8 @@ mod tests {
             load_resolved_config(&workspace_args).expect("default config");
         assert_eq!(
             selected_config,
-            fs::canonicalize(&default_config).expect("canonical default config")
+            crate::host_platform::canonicalize_path(&default_config)
+                .expect("canonical default config")
         );
         assert_eq!(selected["image"], "default");
 
@@ -338,7 +342,8 @@ mod tests {
                 &config_file,
                 default_workspace.clone(),
             ),
-            fs::canonicalize(&explicit_workspace).expect("canonical explicit workspace")
+            crate::host_platform::canonicalize_path(&explicit_workspace)
+                .expect("canonical explicit workspace")
         );
         assert_eq!(
             resolved_workspace_path(
@@ -349,7 +354,8 @@ mod tests {
                 &config_file,
                 default_workspace.clone(),
             ),
-            fs::canonicalize(&config_workspace).expect("canonical config workspace")
+            crate::host_platform::canonicalize_path(&config_workspace)
+                .expect("canonical config workspace")
         );
         assert_eq!(
             resolved_workspace_path(
@@ -360,7 +366,8 @@ mod tests {
                 &config_file,
                 default_workspace.clone(),
             ),
-            fs::canonicalize(&override_workspace).expect("canonical override workspace")
+            crate::host_platform::canonicalize_path(&override_workspace)
+                .expect("canonical override workspace")
         );
         assert_eq!(
             resolved_workspace_path(
@@ -371,7 +378,8 @@ mod tests {
                 &config_file,
                 default_workspace.clone(),
             ),
-            fs::canonicalize(&default_workspace).expect("canonical default workspace")
+            crate::host_platform::canonicalize_path(&default_workspace)
+                .expect("canonical default workspace")
         );
         assert_eq!(
             resolved_workspace_path(
@@ -410,7 +418,8 @@ mod tests {
             workspace.display().to_string(),
         ])
         .expect("config");
-        let canonical_workspace = fs::canonicalize(&workspace).expect("canonical workspace");
+        let canonical_workspace =
+            crate::host_platform::canonicalize_path(&workspace).expect("canonical workspace");
 
         assert_eq!(
             config["workspaceFolder"],
@@ -510,11 +519,11 @@ mod tests {
 
         assert_eq!(
             resolved_workspace,
-            fs::canonicalize(&workspace).expect("canonical workspace")
+            crate::host_platform::canonicalize_path(&workspace).expect("canonical workspace")
         );
         assert_eq!(
             resolved_config,
-            fs::canonicalize(&config_file).expect("canonical config")
+            crate::host_platform::canonicalize_path(&config_file).expect("canonical config")
         );
         assert_eq!(loaded_config, resolved_config);
         assert_eq!(config["image"], "override");

@@ -36,7 +36,7 @@ mod tests {
 
         assert_eq!(
             resolved,
-            fs::canonicalize(config_path).expect("failed to canonicalize")
+            crate::host_platform::canonicalize_path(config_path).expect("failed to canonicalize")
         );
         let _ = fs::remove_dir_all(root);
     }

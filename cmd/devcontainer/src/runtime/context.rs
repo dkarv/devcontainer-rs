@@ -417,10 +417,10 @@ mod tests {
             missing,
             format!(
                 "Dev container not found for workspace folder '{}' and config file '{}'. If the container was created with a different config file, pass --config <path> or set DEVCONTAINER_CONFIG.",
-                fs::canonicalize(&root)
+                crate::host_platform::canonicalize_path(&root)
                     .expect("canonical workspace")
                     .display(),
-                fs::canonicalize(&config_file)
+                crate::host_platform::canonicalize_path(&config_file)
                     .expect("canonical config")
                     .display()
             )
@@ -472,7 +472,8 @@ mod tests {
             &root,
             "{\n  \"image\": \"alpine:3.20\",\n  \"postAttachCommand\": \"echo ${devcontainerId}\"\n}\n",
         );
-        let canonical_root = fs::canonicalize(&root).expect("canonical workspace root");
+        let canonical_root =
+            crate::host_platform::canonicalize_path(&root).expect("canonical workspace root");
         let engine = root.join("engine");
         let mut labels = serde_json::Map::new();
         labels.insert(
@@ -534,7 +535,7 @@ mod tests {
             error,
             format!(
                 "Dev container not found for workspace folder '{}' and config file '{}'. If the container was created with a different config file, pass --config <path> or set DEVCONTAINER_CONFIG.",
-                fs::canonicalize(&root)
+                crate::host_platform::canonicalize_path(&root)
                     .expect("canonical workspace")
                     .display(),
                 config_file.display()
@@ -679,7 +680,7 @@ mod tests {
         assert_eq!(
             context.remote_workspace_folder,
             default_remote_workspace_folder(Some(
-                fs::canonicalize(&root)
+                crate::host_platform::canonicalize_path(&root)
                     .expect("canonical workspace root")
                     .as_path()
             ))
@@ -824,9 +825,11 @@ mod tests {
         let workspace = repo_root.join("packages").join("app");
         fs::create_dir_all(workspace.join(".devcontainer")).expect("config dir");
         init_git_repo(&repo_root);
-        let expected_repo_root = repo_root.canonicalize().expect("canonical repo root");
+        let expected_repo_root =
+            crate::host_platform::canonicalize_path(&repo_root).expect("canonical repo root");
         let resolved = ResolvedConfig {
-            workspace_folder: workspace.canonicalize().expect("canonical workspace"),
+            workspace_folder: crate::host_platform::canonicalize_path(&workspace)
+                .expect("canonical workspace"),
             config_file: workspace.join(".devcontainer").join("devcontainer.json"),
             configuration: json!({
                 "workspaceFolder": "/workspace"
@@ -887,7 +890,7 @@ mod tests {
         fs::create_dir_all(&config_dir).expect("config dir");
         let config_file = config_dir.join("devcontainer.json");
         fs::write(&config_file, contents).expect("config write");
-        fs::canonicalize(&config_file).unwrap_or(config_file)
+        crate::host_platform::canonicalize_path(&config_file).unwrap_or(config_file)
     }
 
     fn write_inspect_engine(engine: &Path, payload: &str) {

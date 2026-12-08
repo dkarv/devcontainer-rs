@@ -568,7 +568,7 @@ mod tests {
         fs::create_dir_all(&config_dir).expect("config dir");
         let config_file = config_dir.join("devcontainer.json");
         fs::write(&config_file, contents).expect("config write");
-        fs::canonicalize(&config_file).unwrap_or(config_file)
+        crate::host_platform::canonicalize_path(&config_file).unwrap_or(config_file)
     }
 
     fn write_existing_container_engine(engine: &Path, lifecycle_exit: Option<i32>) {
@@ -599,7 +599,8 @@ mod tests {
         mutate_on_inspect: u32,
     ) {
         let counter = engine.with_extension("inspect-count");
-        let workspace = fs::canonicalize(workspace).unwrap_or_else(|_| workspace.to_path_buf());
+        let workspace = crate::host_platform::canonicalize_path(workspace)
+            .unwrap_or_else(|_| workspace.to_path_buf());
         let workspace = workspace.display();
         let config_file = config_file.display();
         let counter = counter.display();
@@ -616,7 +617,8 @@ mod tests {
         workspace: &Path,
         config_file: &Path,
     ) {
-        let workspace = fs::canonicalize(workspace).unwrap_or_else(|_| workspace.to_path_buf());
+        let workspace = crate::host_platform::canonicalize_path(workspace)
+            .unwrap_or_else(|_| workspace.to_path_buf());
         let workspace = workspace.display();
         let config_file = config_file.display();
         write_executable_script(

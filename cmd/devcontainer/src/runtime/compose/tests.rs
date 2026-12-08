@@ -876,8 +876,7 @@ fn metadata_override_file_does_not_mount_nested_workspaces_from_the_git_root() {
         let workspace = repo_root.join("packages").join("app");
         fs::create_dir_all(&workspace).expect("workspace root");
         init_git_repo(&repo_root);
-        let expected_repo_root = repo_root
-            .canonicalize()
+        let expected_repo_root = crate::host_platform::canonicalize_path(&repo_root)
             .unwrap_or_else(|_| repo_root.clone());
         let resolved = crate::runtime::context::ResolvedConfig {
             workspace_folder: workspace,

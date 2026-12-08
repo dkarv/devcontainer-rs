@@ -309,7 +309,7 @@ fn git_worktree_common_dir_info(host_mount_folder: &Path) -> Option<GitWorktreeC
 }
 
 fn normalize_path(path: PathBuf) -> PathBuf {
-    fs::canonicalize(&path)
+    crate::host_platform::canonicalize_path(&path)
         .ok()
         .or_else(|| path.exists().then_some(path.clone()))
         .unwrap_or_else(|| lexically_normalize_path(&path))
@@ -397,7 +397,7 @@ fn git_root_folder_from_cdup(workspace_folder: &Path, cdup: &str) -> Option<Path
         return Some(workspace_folder.to_path_buf());
     }
     let candidate = workspace_folder.join(cdup);
-    fs::canonicalize(&candidate)
+    crate::host_platform::canonicalize_path(&candidate)
         .ok()
         .or_else(|| candidate.exists().then_some(candidate))
 }
@@ -531,7 +531,8 @@ mod tests {
         let workspace = root.join("packages").join("app");
         fs::create_dir_all(&workspace).expect("workspace dir");
         init_git_repo(&root);
-        let canonical_root = fs::canonicalize(&root).expect("canonical root");
+        let canonical_root =
+            crate::host_platform::canonicalize_path(&root).expect("canonical root");
 
         assert_eq!(
             derived_workspace_mount(&workspace, &[])
@@ -906,7 +907,8 @@ mod tests {
         let workspace = root.join("repo").join("packages").join("app");
         let repo = root.join("repo");
         fs::create_dir_all(&workspace).expect("workspace dir");
-        let expected_repo = fs::canonicalize(&repo).expect("canonical repo root");
+        let expected_repo =
+            crate::host_platform::canonicalize_path(&repo).expect("canonical repo root");
 
         assert_eq!(
             git_root_folder_from_cdup(&workspace, ""),
