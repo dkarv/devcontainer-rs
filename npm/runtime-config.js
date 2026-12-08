@@ -7,6 +7,7 @@ const supportedTargets = {
     packageSlug: "devcontainer-rs-devcontainer-darwin-x64",
     os: "darwin",
     cpu: "x64",
+    binaryName: "devcontainer",
   },
   "darwin-arm64": {
     target: "darwin-arm64",
@@ -16,6 +17,7 @@ const supportedTargets = {
     packageSlug: "devcontainer-rs-devcontainer-darwin-arm64",
     os: "darwin",
     cpu: "arm64",
+    binaryName: "devcontainer",
   },
   "linux-x64-gnu": {
     target: "linux-x64-gnu",
@@ -26,6 +28,7 @@ const supportedTargets = {
     os: "linux",
     cpu: "x64",
     libc: "glibc",
+    binaryName: "devcontainer",
   },
   "linux-x64-musl": {
     target: "linux-x64-musl",
@@ -36,6 +39,7 @@ const supportedTargets = {
     os: "linux",
     cpu: "x64",
     libc: "musl",
+    binaryName: "devcontainer",
   },
   "linux-arm64-gnu": {
     target: "linux-arm64-gnu",
@@ -46,6 +50,7 @@ const supportedTargets = {
     os: "linux",
     cpu: "arm64",
     libc: "glibc",
+    binaryName: "devcontainer",
   },
   "linux-arm64-musl": {
     target: "linux-arm64-musl",
@@ -56,6 +61,17 @@ const supportedTargets = {
     os: "linux",
     cpu: "arm64",
     libc: "musl",
+    binaryName: "devcontainer",
+  },
+  "win32-x64": {
+    target: "win32-x64",
+    triple: "x86_64-pc-windows-msvc",
+    archiveSuffix: "win32-x64",
+    packageName: "@devcontainer-rs/devcontainer-win32-x64",
+    packageSlug: "devcontainer-rs-devcontainer-win32-x64",
+    os: "win32",
+    cpu: "x64",
+    binaryName: "devcontainer.exe",
   },
 };
 
@@ -79,8 +95,12 @@ const wrapperPackages = {
   },
 };
 
+function binaryRelativePath(target) {
+  return `bin/${target.binaryName}`;
+}
+
 module.exports = {
-  binaryRelativePath: "bin/devcontainer",
+  binaryRelativePath,
   supportedTargets,
   wrapperPackages,
 };

@@ -20,16 +20,39 @@ function writeExecutable(filePath, contents) {
   fs.chmodSync(filePath, 0o755);
 }
 
+function archiveName(target) {
+  const extension = target.os === "win32" ? "zip" : "tar.gz";
+  return `devcontainer-${target.triple}.${extension}`;
+}
+
 function createArchive(archivePath, version, target) {
   const rootDir = mkTempDir("devcontainer-rs-archive-");
-  const archiveRoot = path.join(rootDir, `devcontainer-${version}-${target}`);
-  const binaryPath = path.join(archiveRoot, "devcontainer");
+  const archiveRoot = path.join(rootDir, `devcontainer-${version}-${target.target}`);
+  const binaryPath = path.join(archiveRoot, target.binaryName);
   writeExecutable(
     binaryPath,
-    `#!/bin/sh\nprintf '%s\\n' 'devcontainer ${version} ${target}'\n`,
+    `#!/bin/sh\nprintf '%s\\n' 'devcontainer ${version} ${target.target}'\n`,
   );
   fs.mkdirSync(path.dirname(archivePath), { recursive: true });
+  if (archivePath.endsWith(".zip")) {
+    execFileSync("python3", ["-m", "zipfile", "-c", archivePath, archiveRoot]);
+    return;
+  }
   execFileSync("tar", ["-czf", archivePath, "-C", rootDir, path.basename(archiveRoot)]);
+}
+
+function assertNativePackageContents(packageDir, target) {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(packageDir, "package.json"), "utf8"),
+  );
+  const binaryRelativePath = runtimeConfig.binaryRelativePath(target);
+  assert.deepEqual(packageJson.files, [binaryRelativePath], target.target);
+  assert.deepEqual(packageJson.os, [target.os], target.target);
+  assert.deepEqual(packageJson.cpu, [target.cpu], target.target);
+  assert.ok(
+    fs.statSync(path.join(packageDir, binaryRelativePath)).isFile(),
+    `${target.target} package should contain ${binaryRelativePath}`,
+  );
 }
 
 function npmPack(packageDir, outputDir) {
@@ -104,11 +127,7 @@ function main() {
   const packedDir = mkTempDir("devcontainer-rs-packed-");
 
   for (const target of Object.values(runtimeConfig.supportedTargets)) {
-    createArchive(
-      path.join(artifactsDir, `devcontainer-${target.triple}.tar.gz`),
-      VERSION,
-      target.target,
-    );
+    createArchive(path.join(artifactsDir, archiveName(target)), VERSION, target);
   }
 
   const prepared = prepareNpmPackages({
@@ -116,6 +135,10 @@ function main() {
     artifactsDir,
     outputDir,
   });
+
+  for (const target of Object.values(runtimeConfig.supportedTargets)) {
+    assertNativePackageContents(path.join(outputDir, target.packageSlug), target);
+  }
 
   for (const packageDir of prepared.packageDirs) {
     npmPack(packageDir, packedDir);

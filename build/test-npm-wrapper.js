@@ -109,14 +109,51 @@ test("detects musl when ldd reports on stderr and exits non-zero", () => {
   assert.equal(detected, "musl");
 });
 
+test("maps win32 x64 to the windows x64 native package", () => {
+  const resolved = resolveBinaryPackage({
+    platform: "win32",
+    arch: "x64",
+  });
+  assert.equal(resolved.target, "win32-x64");
+  assert.equal(resolved.triple, "x86_64-pc-windows-msvc");
+  assert.equal(
+    resolved.packageName,
+    "@devcontainer-rs/devcontainer-win32-x64",
+  );
+  assert.equal(resolved.binaryName, "devcontainer.exe");
+});
+
 test("rejects unsupported platforms with a helpful error", () => {
-  assert.throws(
-    () =>
-      resolveBinaryPackage({
-        platform: "win32",
-        arch: "x64",
-      }),
-    /Unsupported platform/,
+  for (const system of [
+    { platform: "win32", arch: "arm64" },
+    { platform: "freebsd", arch: "x64" },
+  ]) {
+    assert.throws(() => resolveBinaryPackage(system), /Unsupported platform/);
+  }
+});
+
+test("resolves the windows native binary with its .exe name", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const packageDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "devcontainer-rs-win32-package-"),
+  );
+  fs.mkdirSync(path.join(packageDir, "bin"));
+  fs.writeFileSync(path.join(packageDir, "package.json"), "{}");
+  fs.writeFileSync(path.join(packageDir, "bin", "devcontainer.exe"), "");
+  fs.chmodSync(path.join(packageDir, "bin", "devcontainer.exe"), 0o755);
+
+  const resolved = resolveInstalledBinary({
+    system: { platform: "win32", arch: "x64" },
+    resolvePackageJson() {
+      return path.join(packageDir, "package.json");
+    },
+  });
+
+  assert.equal(
+    resolved.binaryPath,
+    path.join(packageDir, "bin", "devcontainer.exe"),
   );
 });
 
@@ -148,5 +185,18 @@ test("runtime config optional dependency set matches supported targets", () => {
     "@devcontainer-rs/devcontainer-linux-arm64-musl",
     "@devcontainer-rs/devcontainer-linux-x64-gnu",
     "@devcontainer-rs/devcontainer-linux-x64-musl",
+    "@devcontainer-rs/devcontainer-win32-x64",
   ]);
+});
+
+test("every native target declares its packaged binary name", () => {
+  for (const target of Object.values(runtimeConfig.supportedTargets)) {
+    const expected = target.os === "win32" ? "devcontainer.exe" : "devcontainer";
+    assert.equal(target.binaryName, expected, target.target);
+    assert.equal(
+      runtimeConfig.binaryRelativePath(target),
+      `bin/${expected}`,
+      target.target,
+    );
+  }
 });

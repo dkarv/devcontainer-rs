@@ -76,7 +76,7 @@ function findArchive(artifactsDir, target, version) {
     archiveMatches(target, filePath, version),
   );
   const archive = candidates.find((filePath) =>
-    /\.(tar\.gz|tar\.xz|tar\.zst|tar\.zstd)$/.test(filePath),
+    /\.(tar\.gz|tar\.xz|tar\.zst|tar\.zstd|zip)$/.test(filePath),
   );
   if (!archive) {
     throw new Error(
@@ -99,15 +99,19 @@ function extractArchive(archivePath, tempDir) {
     execFileSync("tar", ["--zstd", "-xf", archivePath, "-C", tempDir]);
     return;
   }
+  if (archivePath.endsWith(".zip")) {
+    execFileSync("unzip", ["-q", archivePath, "-d", tempDir]);
+    return;
+  }
   throw new Error(`Unsupported archive format for ${archivePath}`);
 }
 
-function findExtractedBinary(extractedDir) {
+function findExtractedBinary(extractedDir, target) {
   const binary = recursiveFiles(extractedDir).find(
-    (filePath) => path.basename(filePath) === "devcontainer",
+    (filePath) => path.basename(filePath) === target.binaryName,
   );
   if (!binary) {
-    throw new Error(`No devcontainer binary found in ${extractedDir}`);
+    throw new Error(`No ${target.binaryName} binary found in ${extractedDir}`);
   }
   return binary;
 }
@@ -167,7 +171,7 @@ function renderNativePackageJson(target, version) {
     },
     os: [target.os],
     cpu: [target.cpu],
-    files: ["bin/devcontainer"],
+    files: [runtimeConfig.binaryRelativePath(target)],
   };
   if (target.libc) {
     packageJson.libc = [target.libc];
@@ -195,8 +199,11 @@ function stageNativePackage(outputDir, target, version, artifactsDir) {
   const archivePath = findArchive(artifactsDir, target, version);
   const extractedDir = mkTempDir("devcontainer-rs-extracted-");
   extractArchive(archivePath, extractedDir);
-  const binarySourcePath = findExtractedBinary(extractedDir);
-  const binaryDestinationPath = path.join(packageDir, "bin", "devcontainer");
+  const binarySourcePath = findExtractedBinary(extractedDir, target);
+  const binaryDestinationPath = path.join(
+    packageDir,
+    runtimeConfig.binaryRelativePath(target),
+  );
 
   mkdirp(path.dirname(binaryDestinationPath));
   copyFile(binarySourcePath, binaryDestinationPath, 0o755);

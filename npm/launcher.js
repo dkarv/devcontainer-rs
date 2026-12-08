@@ -95,6 +95,9 @@ function resolveBinaryPackage(system = {}) {
   if (platform === "darwin" && arch === "arm64") {
     return runtimeConfig.supportedTargets["darwin-arm64"];
   }
+  if (platform === "win32" && arch === "x64") {
+    return runtimeConfig.supportedTargets["win32-x64"];
+  }
   if (platform === "linux" && (arch === "x64" || arch === "arm64")) {
     const targetArch = arch === "x64" ? "x64" : "arm64";
     const libc = detectLibc(system);
@@ -132,7 +135,7 @@ function resolveInstalledBinary(options = {}) {
 
   const binaryPath = path.join(
     path.dirname(packageJsonPath),
-    runtimeConfig.binaryRelativePath,
+    runtimeConfig.binaryRelativePath(target),
   );
   try {
     fs.accessSync(binaryPath, fs.constants.X_OK);
