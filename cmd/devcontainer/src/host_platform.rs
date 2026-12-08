@@ -96,14 +96,18 @@ pub(crate) fn resolve_host_program(
             .map(|path| path.to_string_lossy().into_owned())
     };
 
+    let base_dir = || {
+        cwd.map(Path::to_path_buf)
+            .or_else(|| std::env::current_dir().ok())
+            .unwrap_or_default()
+    };
     let program_path = Path::new(program);
     if program_path.is_absolute() {
         return with_extension(program_path.to_path_buf()).unwrap_or_else(|| program.to_string());
     }
     if program.contains(['/', '\\']) {
         // Rebuild from components so mixed separators normalize like `path.join`.
-        let full_path = cwd
-            .unwrap_or_else(|| Path::new("."))
+        let full_path = base_dir()
             .join(program_path)
             .components()
             .collect::<PathBuf>();
@@ -127,7 +131,7 @@ pub(crate) fn resolve_host_program(
             let base = if entry.is_absolute() {
                 entry
             } else {
-                cwd.unwrap_or_else(|| Path::new(".")).join(entry)
+                base_dir().join(entry)
             };
             with_extension(base.join(program))
         })
@@ -224,6 +228,23 @@ mod tests {
     }
 
     #[test]
+    fn resolve_host_program_resolves_relative_path_entries_against_cwd_on_windows_hosts() {
+        let fixture = ProgramFixture::new();
+        let shim = fixture.touch("relative-bin/engine.cmd");
+        let path = std::ffi::OsString::from("relative-bin");
+
+        assert_eq!(
+            resolve_host_program(
+                "engine",
+                Some(&fixture.root),
+                HostPlatform::Windows,
+                |name| (name == "PATH").then(|| path.clone())
+            ),
+            shim.to_string_lossy()
+        );
+    }
+
+    #[test]
     fn resolve_host_program_searches_path_with_pathext_on_windows_hosts() {
         let fixture = ProgramFixture::new();
         let shim = fixture.touch("bin/docker-compose.cmd");
@@ -305,6 +326,14 @@ mod tests {
                 .join("work")
                 .join("scripts")
                 .join("missing")
+                .to_string_lossy()
+        );
+        assert_eq!(
+            resolve_host_program("missing/tool", None, HostPlatform::Windows, &env),
+            std::env::current_dir()
+                .expect("current dir")
+                .join("missing")
+                .join("tool")
                 .to_string_lossy()
         );
         let missing = fixture.root.join("tools").join("missing");
