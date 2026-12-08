@@ -23,6 +23,7 @@ use sha2::{Digest, Sha256};
 use tar::Archive;
 
 use crate::commands::common;
+use crate::host_platform::HostPlatform;
 use crate::process_runner::{self, ProcessLogLevel, ProcessRequest};
 
 const OCI_MANIFEST_ACCEPT: &str =
@@ -1627,7 +1628,26 @@ fn docker_config_path() -> Option<PathBuf> {
 }
 
 fn home_dir() -> Option<PathBuf> {
-    env::var_os("HOME").map(PathBuf::from)
+    home_dir_for_platform(HostPlatform::current(), |name| env::var_os(name))
+}
+
+/// Resolves the user's home directory like Node's `os.homedir()`, which
+/// upstream uses to locate `~/.docker/config.json`: Windows reads
+/// `USERPROFILE` first, POSIX hosts read `HOME`.
+fn home_dir_for_platform(
+    platform: HostPlatform,
+    lookup: impl Fn(&str) -> Option<std::ffi::OsString>,
+) -> Option<PathBuf> {
+    let candidates: &[&str] = if platform.is_windows() {
+        &["USERPROFILE", "HOME"]
+    } else {
+        &["HOME"]
+    };
+    candidates
+        .iter()
+        .filter_map(|name| lookup(name))
+        .find(|value| !value.is_empty())
+        .map(PathBuf::from)
 }
 
 fn registry_config_keys(registry: &str) -> Vec<String> {
@@ -2239,6 +2259,45 @@ fn parse_http_headers(raw_headers: &str) -> HashMap<String, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn home_dir_prefers_userprofile_on_windows_hosts() {
+        use std::ffi::OsString;
+        let env = std::collections::HashMap::from([
+            ("HOME", OsString::from("/home/posix")),
+            ("USERPROFILE", OsString::from("C:\\Users\\demo")),
+        ]);
+        let lookup = |name: &str| env.get(name).cloned();
+
+        assert_eq!(
+            super::home_dir_for_platform(crate::host_platform::HostPlatform::Windows, lookup),
+            Some(PathBuf::from("C:\\Users\\demo"))
+        );
+        assert_eq!(
+            super::home_dir_for_platform(crate::host_platform::HostPlatform::Posix, lookup),
+            Some(PathBuf::from("/home/posix"))
+        );
+    }
+
+    #[test]
+    fn home_dir_skips_missing_or_empty_variables() {
+        use std::ffi::OsString;
+        let env = std::collections::HashMap::from([
+            ("HOME", OsString::from("/home/fallback")),
+            ("USERPROFILE", OsString::new()),
+        ]);
+
+        assert_eq!(
+            super::home_dir_for_platform(crate::host_platform::HostPlatform::Windows, |name| {
+                env.get(name).cloned()
+            }),
+            Some(PathBuf::from("/home/fallback"))
+        );
+        assert_eq!(
+            super::home_dir_for_platform(crate::host_platform::HostPlatform::Posix, |_| None),
+            None
+        );
+    }
+
     use std::collections::HashMap;
     use std::env;
     use std::fs;
