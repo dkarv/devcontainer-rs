@@ -469,11 +469,10 @@ mod tests {
     fn run_initialize_command_executes_host_shell_commands_in_workspace() {
         let root = unique_temp_dir("devcontainer-lifecycle-test");
         fs::create_dir_all(&root).expect("workspace");
-        let command = if cfg!(windows) {
-            "echo initialized> initialize-marker"
-        } else {
-            "printf initialized > initialize-marker"
-        };
+        #[cfg(windows)]
+        let command = "echo initialized> initialize-marker";
+        #[cfg(not(windows))]
+        let command = "printf initialized > initialize-marker";
 
         run_initialize_command(
             &[],

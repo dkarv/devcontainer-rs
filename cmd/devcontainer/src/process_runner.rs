@@ -1,11 +1,15 @@
 //! Process request and result types shared across runtime execution helpers.
 
 use std::collections::HashMap;
+use std::ffi::OsString;
 use std::io;
 use std::path::PathBuf;
 use std::process::Command;
 use std::thread;
 use std::time::Duration;
+
+#[cfg(windows)]
+use crate::host_platform::{resolve_host_program, HostPlatform};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ProcessLogLevel {
@@ -54,7 +58,7 @@ pub fn run_process_streaming(request: &ProcessRequest) -> Result<i32, io::Error>
 }
 
 fn build_command(request: &ProcessRequest) -> Command {
-    let mut command = Command::new(&request.program);
+    let mut command = Command::new(host_program(request));
     command.args(&request.args);
 
     if let Some(cwd) = &request.cwd {
@@ -66,6 +70,36 @@ fn build_command(request: &ProcessRequest) -> Command {
     }
 
     command
+}
+
+/// Resolves `.cmd`/`.bat` shims and other `PATHEXT` executables like upstream
+/// `findLocalWindowsExecutable`.
+#[cfg(windows)]
+fn host_program(request: &ProcessRequest) -> String {
+    resolve_host_program(
+        &request.program,
+        request.cwd.as_deref(),
+        HostPlatform::Windows,
+        |name| request_env_value(request, name),
+    )
+}
+
+#[cfg(not(windows))]
+fn host_program(request: &ProcessRequest) -> String {
+    request.program.clone()
+}
+
+/// Looks up a variable in the environment the spawned process will see: the
+/// request's overrides (matched case-insensitively, as Windows does) first,
+/// then the current process environment.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn request_env_value(request: &ProcessRequest, name: &str) -> Option<OsString> {
+    request
+        .env
+        .iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case(name))
+        .map(|(_, value)| OsString::from(value))
+        .or_else(|| std::env::var_os(name))
 }
 
 fn retry_executable_file_busy<T>(
@@ -159,11 +193,37 @@ fn env_summary_entries(request: &ProcessRequest) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        command_summary, env_summary_entries, run_process, run_process_streaming, ProcessLogLevel,
-        ProcessRequest,
+        command_summary, env_summary_entries, request_env_value, run_process,
+        run_process_streaming, ProcessLogLevel, ProcessRequest,
     };
     use std::collections::HashMap;
+    use std::ffi::OsString;
     use std::path::PathBuf;
+
+    #[test]
+    fn request_env_value_prefers_request_overrides_case_insensitively() {
+        let _guard = crate::test_support::process_env_guard();
+        let request = ProcessRequest {
+            program: "engine".to_string(),
+            args: Vec::new(),
+            cwd: None,
+            env: HashMap::from([("Path".to_string(), "override".to_string())]),
+            log_level: ProcessLogLevel::Info,
+        };
+
+        assert_eq!(
+            request_env_value(&request, "PATH"),
+            Some(OsString::from("override"))
+        );
+        assert_eq!(
+            request_env_value(&request, "CARGO_PKG_NAME_FOR_TEST_MISSING"),
+            None
+        );
+        assert_eq!(
+            request_env_value(&request, "CARGO"),
+            std::env::var_os("CARGO")
+        );
+    }
 
     #[test]
     #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]

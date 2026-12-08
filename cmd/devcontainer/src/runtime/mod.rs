@@ -200,6 +200,7 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
+    use crate::host_platform::canonicalize_path;
     use crate::test_support::{unique_temp_dir, write_executable_script};
 
     use super::{run_build, run_exec, run_set_up, run_up, run_user_commands};
@@ -612,8 +613,7 @@ mod tests {
         mutate_on_inspect: u32,
     ) {
         let counter = engine.with_extension("inspect-count");
-        let workspace = crate::host_platform::canonicalize_path(workspace)
-            .unwrap_or_else(|_| workspace.to_path_buf());
+        let workspace = canonicalize_path(workspace).unwrap_or_else(|_| workspace.to_path_buf());
         let workspace = workspace.display();
         let config_file = config_file.display();
         let counter = counter.display();
@@ -630,8 +630,7 @@ mod tests {
         workspace: &Path,
         config_file: &Path,
     ) {
-        let workspace = crate::host_platform::canonicalize_path(workspace)
-            .unwrap_or_else(|_| workspace.to_path_buf());
+        let workspace = canonicalize_path(workspace).unwrap_or_else(|_| workspace.to_path_buf());
         let workspace = workspace.display();
         let config_file = config_file.display();
         write_executable_script(

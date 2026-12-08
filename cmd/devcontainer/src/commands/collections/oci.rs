@@ -1689,6 +1689,11 @@ fn platform_default_credential_auth(registry: &str) -> Option<RegistryAuth> {
 
 fn credential_helper_auth(helper: &str, registry: &str) -> Option<RegistryAuth> {
     let program = tool_program(&format!("docker-credential-{helper}"));
+    #[cfg(windows)]
+    let program =
+        crate::host_platform::resolve_host_program(&program, None, HostPlatform::Windows, |name| {
+            env::var_os(name)
+        });
     let mut child = Command::new(program)
         .arg("get")
         .stdin(Stdio::piped())
