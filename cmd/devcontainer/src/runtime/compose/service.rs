@@ -358,7 +358,6 @@ pub(super) fn parse_semver_prefix(value: &str) -> Option<(u64, u64, u64)> {
 
 #[cfg(test)]
 mod tests {
-    use std::ffi::OsString;
     use std::fs;
     use std::path::PathBuf;
 
@@ -491,11 +490,10 @@ mod tests {
         fs::create_dir_all(&root).expect("workspace");
 
         let files = compose_files_from_env(
-            Some(OsString::from(format!(
-                "{}:{}",
-                absolute.display(),
-                relative.display()
-            ))),
+            Some(
+                std::env::join_paths([absolute.as_path(), relative.as_path()])
+                    .expect("compose file list"),
+            ),
             &root,
         )
         .expect("compose files");

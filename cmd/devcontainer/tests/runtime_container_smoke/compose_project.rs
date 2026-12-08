@@ -7,13 +7,11 @@ use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness}
 
 fn write_executable_script(path: &Path, body: &str) {
     fs::write(path, body).expect("script");
-    let mut permissions = fs::metadata(path).expect("script metadata").permissions();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        permissions.set_mode(0o755);
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).expect("script permissions");
     }
-    fs::set_permissions(path, permissions).expect("script permissions");
 }
 
 #[test]

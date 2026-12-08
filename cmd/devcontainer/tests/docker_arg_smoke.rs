@@ -1,4 +1,8 @@
 //! Public CLI coverage for literal Docker argument forwarding.
+//!
+//! The checking engine wrapper is a POSIX shell script, so this suite only
+//! runs on Unix hosts.
+#![cfg(unix)]
 
 mod support;
 

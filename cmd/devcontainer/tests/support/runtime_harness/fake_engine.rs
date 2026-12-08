@@ -647,14 +647,11 @@ vscode:x:1000:1000::/home/vscode:/bin/bash}"
 esac
 "#;
     fs::write(&script_path, script).expect("failed to write fake podman");
-    let mut permissions = fs::metadata(&script_path)
-        .expect("fake podman metadata")
-        .permissions();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        permissions.set_mode(0o755);
+        fs::set_permissions(&script_path, fs::Permissions::from_mode(0o755))
+            .expect("fake podman permissions");
     }
-    fs::set_permissions(&script_path, permissions).expect("fake podman permissions");
     script_path
 }

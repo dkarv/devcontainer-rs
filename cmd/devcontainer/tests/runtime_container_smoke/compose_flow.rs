@@ -52,15 +52,12 @@ fn generated_override_contents(harness: &RuntimeHarness) -> String {
 
 fn write_executable(path: &Path, contents: String) {
     fs::write(path, contents).expect("executable wrapper");
-    let mut permissions = fs::metadata(path)
-        .expect("executable wrapper metadata")
-        .permissions();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        permissions.set_mode(0o755);
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755))
+            .expect("executable wrapper permissions");
     }
-    fs::set_permissions(path, permissions).expect("executable wrapper permissions");
 }
 
 fn compose_label_lookup_args(project_name: &str, service: &str, include_stopped: bool) -> String {
@@ -658,15 +655,12 @@ fn exec_accepts_custom_compose_binary_for_compose_workspaces() {
         ),
     )
     .expect("compose wrapper");
-    let mut permissions = fs::metadata(&compose_wrapper)
-        .expect("compose wrapper metadata")
-        .permissions();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        permissions.set_mode(0o755);
+        fs::set_permissions(&compose_wrapper, fs::Permissions::from_mode(0o755))
+            .expect("compose wrapper permissions");
     }
-    fs::set_permissions(&compose_wrapper, permissions).expect("compose wrapper permissions");
 
     let fake_podman = harness.fake_podman.to_string_lossy().to_string();
     let up_output = harness.run(

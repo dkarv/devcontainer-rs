@@ -551,15 +551,14 @@ fn template_value_or_empty_object(value: &Value, key: &str) -> Value {
 mod tests {
     use std::fs;
 
-    use serde_json::{json, Map};
+    use serde_json::json;
 
     use super::{
         applied_template_config_path, apply_catalog_template_with_options,
         apply_embedded_published_template, apply_generic_published_template,
-        copy_embedded_template_contents, merge_extra_features_into_template, run_template_apply,
-        substitute_template_options, template_option_string, template_option_values,
-        template_path_is_omitted, template_workspace_folder,
-        template_workspace_folder_with_current_dir,
+        merge_extra_features_into_template, run_template_apply, substitute_template_options,
+        template_option_string, template_option_values, template_path_is_omitted,
+        template_workspace_folder, template_workspace_folder_with_current_dir,
     };
 
     #[test]
@@ -905,8 +904,13 @@ mod tests {
         )
         .expect("broken symlink");
 
-        let error =
-            copy_embedded_template_contents(&source, &workspace, &Map::new(), &[]).unwrap_err();
+        let error = super::copy_embedded_template_contents(
+            &source,
+            &workspace,
+            &serde_json::Map::new(),
+            &[],
+        )
+        .unwrap_err();
 
         assert!(!error.is_empty());
         let _ = fs::remove_dir_all(source);
