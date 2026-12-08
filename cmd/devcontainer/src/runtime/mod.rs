@@ -254,6 +254,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_reports_initialize_command_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -274,6 +275,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_reports_runtime_image_name_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -294,6 +296,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_reports_lifecycle_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -314,6 +317,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_includes_merged_configuration_when_requested() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -335,6 +339,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_creates_missing_container_and_reports_success_payload() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -359,6 +364,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_reloads_configuration_for_matched_default_labels() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -381,6 +387,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_reports_probe_label_feature_reload_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -401,6 +408,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_up_reports_lifecycle_label_feature_reload_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -421,6 +429,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_set_up_reports_lifecycle_errors_and_includes_merged_configuration() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -447,6 +456,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_user_commands_reports_lifecycle_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -466,6 +476,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_user_commands_reports_success_payload() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -494,6 +505,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_exec_reports_context_and_exec_argument_errors() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");
@@ -524,6 +536,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_exec_streams_command_to_existing_container() {
         let root = unique_temp_dir("devcontainer-runtime-mod-test");
         fs::create_dir_all(&root).expect("workspace");

@@ -8,6 +8,7 @@ use std::path::Path;
 use support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_uses_environment_config_path() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -47,6 +48,7 @@ fn read_configuration_uses_environment_config_path() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_resolves_relative_environment_config_from_current_directory() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -74,6 +76,7 @@ fn read_configuration_resolves_relative_environment_config_from_current_director
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_with_container_id_merges_config_and_container_metadata() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -149,6 +152,7 @@ fn read_configuration_with_container_id_merges_config_and_container_metadata() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_with_container_id_uses_container_metadata_without_config() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");
@@ -206,6 +210,7 @@ fn read_configuration_with_container_id_uses_container_metadata_without_config()
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_with_container_id_reports_inspect_failures() {
     let harness = RuntimeHarness::new();
     let failing_engine = harness.root.join("failing-podman");
@@ -232,6 +237,7 @@ fn read_configuration_with_container_id_reports_inspect_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_with_container_id_keeps_metadata_without_local_folder() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");

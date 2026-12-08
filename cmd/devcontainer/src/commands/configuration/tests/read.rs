@@ -307,6 +307,7 @@ fn read_configuration_workspace_payload_omits_mount_for_compose_configs() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_uses_container_inspect_without_local_config() {
     let root = unique_temp_dir();
     fs::create_dir_all(&root).expect("failed to create root");
@@ -351,6 +352,7 @@ fn read_configuration_uses_container_inspect_without_local_config() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn read_configuration_reports_invalid_container_inspect_json() {
     let root = unique_temp_dir();
     fs::create_dir_all(&root).expect("failed to create root");

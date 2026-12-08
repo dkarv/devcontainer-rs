@@ -168,6 +168,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn process_env_guard_restores_removed_variables() {
         let name = format!(
             "DEVCONTAINER_TEST_SUPPORT_ENV_{}",

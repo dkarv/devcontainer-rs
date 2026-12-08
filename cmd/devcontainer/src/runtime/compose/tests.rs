@@ -580,6 +580,7 @@ fn compose_image_name_separator_defaults_to_hyphen_without_runtime_args() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn compose_image_name_separator_tracks_compose_version_outputs() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -869,6 +870,7 @@ fn metadata_override_file_clears_command_when_compose_entrypoint_would_consume_i
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn metadata_override_file_does_not_mount_nested_workspaces_from_the_git_root() {
     with_host_tool_path(|| {
         let root = unique_temp_dir("devcontainer-compose-test");
@@ -999,6 +1001,7 @@ fn metadata_override_file_can_pin_image_and_runtime_settings() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn metadata_override_file_expands_environment_from_the_service_image() {
     let root = unique_temp_dir("devcontainer-compose-expanded-env-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1407,6 +1410,7 @@ fn build_service_rejects_label_and_invalid_additional_features_before_engine_wor
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_runs_compose_build_with_cache_override_and_no_cache() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1503,6 +1507,7 @@ fn build_service_returns_default_image_when_service_has_no_image_or_build() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_service_passes_no_recreate_and_configured_run_services() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1572,6 +1577,7 @@ fn up_service_passes_no_recreate_and_configured_run_services() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn resolve_container_id_can_include_stopped_and_skip_invalid_rows() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1607,6 +1613,7 @@ fn resolve_container_id_can_include_stopped_and_skip_invalid_rows() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_reports_compose_build_failures() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1642,6 +1649,7 @@ fn build_service_reports_compose_build_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_pull_always_reports_engine_pull_failures() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1685,6 +1693,7 @@ fn build_service_pull_always_reports_engine_pull_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_pull_always_deduplicates_matching_image_and_platform_pulls() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1736,6 +1745,7 @@ fn build_service_pull_always_deduplicates_matching_image_and_platform_pulls() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_pull_always_reports_compose_config_failures() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1772,6 +1782,7 @@ fn build_service_pull_always_reports_compose_config_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_pull_always_reports_engine_binary_disappearing_before_pull() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1852,6 +1863,7 @@ fn build_service_pull_always_reports_missing_compose_binary() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_reports_feature_build_failures() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -1955,6 +1967,7 @@ fn build_service_reports_lockfile_update_failures_after_feature_build() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_service_builds_feature_image_successfully() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -2148,6 +2161,7 @@ fn compose_service_dependencies_support_all_compose_reference_shapes() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_service_pins_rebuilt_images_and_reports_compose_errors() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");
@@ -2258,6 +2272,7 @@ fn up_service_reports_missing_compose_binary() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn resolve_container_id_reports_engine_ps_failures() {
     let root = unique_temp_dir("devcontainer-compose-test");
     fs::create_dir_all(&root).expect("workspace root");

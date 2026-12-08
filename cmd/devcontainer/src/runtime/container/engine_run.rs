@@ -443,6 +443,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn remove_container_retries_concurrent_removal_errors() {
         let root = unique_temp_dir("devcontainer-remove-container-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -487,6 +488,7 @@ exit 0
 
     /// Check whether startup preserves or replaces the image command.
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_honors_override_command() {
         for (setting, should_override) in [(Some(false), false), (Some(true), true), (None, true)] {
             let root = unique_temp_dir("devcontainer-override-command-test");
@@ -547,6 +549,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_includes_run_args_and_returns_container_id() {
         let root = unique_temp_dir("devcontainer-start-container-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -607,6 +610,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_expands_container_env_from_the_built_image() {
         let root = unique_temp_dir("devcontainer-start-container-expanded-env-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -682,6 +686,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_image_environment_reports_engine_and_output_errors() {
         let root = unique_temp_dir("devcontainer-inspect-image-environment-errors-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -710,6 +715,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_image_environment_pulls_and_retries_missing_images() {
         let root = unique_temp_dir("devcontainer-inspect-missing-image-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -738,6 +744,7 @@ printf '["PATH=/usr/bin"]\n'
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_image_environment_reports_pull_and_retry_errors() {
         let root = unique_temp_dir("devcontainer-inspect-image-retry-errors-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -777,6 +784,7 @@ printf '["PATH=/usr/bin"]\n'
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_includes_runtime_flags_mounts_gpu_and_git_common_dir() {
         let root = unique_temp_dir("devcontainer-start-container-flags-test");
         let workspace = root.join("worktree");
@@ -849,6 +857,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_uses_wslc_compatible_mounts_and_flags() {
         let root = unique_temp_dir("devcontainer-start-container-wslc-test");
         let workspace = root.join("workspace");
@@ -909,6 +918,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_reports_unrepresentable_wslc_workspace_mount() {
         let root = unique_temp_dir("devcontainer-start-container-wslc-mount-error-test");
         let workspace = root.join("workspace");
@@ -951,6 +961,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_container_reports_engine_failures_and_empty_ids() {
         let root = unique_temp_dir("devcontainer-start-container-errors-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1047,6 +1058,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn start_existing_container_reports_engine_status_failures() {
         let root = unique_temp_dir("devcontainer-start-existing-error-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1095,6 +1107,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn remove_container_reports_spawn_and_non_retryable_errors() {
         let missing_error = remove_container(
             &[
@@ -1134,6 +1147,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn gpu_capability_respects_options_and_detection_results() {
         let gpu_config = json!({
             "hostRequirements": {

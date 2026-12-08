@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_wraps_image_configs_with_feature_layers() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -52,6 +53,7 @@ fn build_wraps_image_configs_with_feature_layers() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_materializes_workspace_oci_feature_layout() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -103,6 +105,7 @@ fn build_materializes_workspace_oci_feature_layout() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_writes_lockfile_for_non_ghcr_workspace_oci_feature() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -162,6 +165,7 @@ fn build_writes_lockfile_for_non_ghcr_workspace_oci_feature() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_uses_existing_lockfile_for_broad_oci_selector() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -232,6 +236,7 @@ fn build_uses_existing_lockfile_for_broad_oci_selector() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_writes_lockfile_for_direct_tarball_feature() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -279,6 +284,7 @@ fn build_writes_lockfile_for_direct_tarball_feature() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_build_includes_syntax_directive_by_default() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -316,6 +322,7 @@ fn feature_build_includes_syntax_directive_by_default() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_build_omits_syntax_directive_when_requested() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -354,6 +361,7 @@ fn feature_build_omits_syntax_directive_when_requested() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_pushes_final_feature_image_for_image_configs() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -392,6 +400,7 @@ fn build_pushes_final_feature_image_for_image_configs() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_skips_feature_customizations_in_output_configuration_when_requested() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -434,6 +443,7 @@ fn build_skips_feature_customizations_in_output_configuration_when_requested() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_layers_features_on_top_of_dockerfile_builds() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -483,6 +493,7 @@ fn build_layers_features_on_top_of_dockerfile_builds() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_exports_only_the_terminal_feature_stage() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -571,6 +582,7 @@ fn build_exports_only_the_terminal_feature_stage() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_pushes_final_feature_image_instead_of_intermediate_base_image() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -614,6 +626,7 @@ fn build_pushes_final_feature_image_instead_of_intermediate_base_image() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_writes_feature_lockfile_by_default() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -647,6 +660,7 @@ fn build_writes_feature_lockfile_by_default() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_no_lockfile_skips_feature_lockfile_write() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -709,6 +723,7 @@ fn build_rejects_mutually_exclusive_lockfile_flags() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_experimental_lockfile_flag_emits_deprecation_warning() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -780,6 +795,7 @@ fn build_rejects_corrupt_existing_feature_lockfile_before_build_or_push() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_omits_additional_only_features_from_generated_lockfile() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

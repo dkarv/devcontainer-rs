@@ -23,11 +23,27 @@ pub(crate) fn unique_temp_dir(prefix: &str) -> PathBuf {
 }
 
 pub(crate) fn repo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .canonicalize()
-        .expect("repo root")
+    canonical_path(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")).expect("repo root")
+}
+
+/// Canonicalizes a path the way the CLI reports host paths: like
+/// `fs::canonicalize`, minus the Windows `\\?\` verbatim prefix on drive and
+/// UNC paths.
+pub(crate) fn canonical_path(path: impl AsRef<Path>) -> std::io::Result<PathBuf> {
+    let canonical = fs::canonicalize(path)?;
+    let Some(rest) = canonical
+        .to_str()
+        .and_then(|text| text.strip_prefix(r"\\?\"))
+    else {
+        return Ok(canonical);
+    };
+    if let Some(unc) = rest.strip_prefix(r"UNC\") {
+        return Ok(PathBuf::from(format!(r"\\{unc}")));
+    }
+    if rest.as_bytes().get(1) == Some(&b':') {
+        return Ok(PathBuf::from(rest));
+    }
+    Ok(canonical)
 }
 
 pub(crate) fn copy_recursive(source: &Path, destination: &Path) {

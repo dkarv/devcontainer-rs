@@ -962,6 +962,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_target_container_match_reports_missing_label_match() {
         let root = unique_temp_dir("devcontainer-discovery-missing-target-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1003,6 +1004,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn target_lookup_propagates_inspect_failures_for_default_label_matches() {
         let root = unique_temp_dir("devcontainer-discovery-inspect-failure-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1040,6 +1042,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_matched_default_id_labels_returns_none_without_labels() {
         let root = unique_temp_dir("devcontainer-discovery-no-labels-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1075,6 +1078,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn list_container_ids_by_label_name_reports_engine_errors() {
         let missing_args = vec![
             "--docker-path".to_string(),
@@ -1131,6 +1135,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn probe_id_labels_propagates_stopped_lookup_errors() {
         let root = unique_temp_dir("devcontainer-discovery-probe-stopped-error-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1168,6 +1173,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn probe_id_labels_handles_remove_flag_and_running_engine_match() {
         let root = unique_temp_dir("devcontainer-discovery-probe-running-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1208,6 +1214,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn probe_id_labels_handles_compose_running_and_stopped_matches() {
         let root = unique_temp_dir("devcontainer-discovery-probe-compose-test");
         let config_root = root.join(".devcontainer");
@@ -1289,6 +1296,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn probe_id_labels_returns_none_when_compose_has_no_matching_containers() {
         let root = unique_temp_dir("devcontainer-discovery-probe-compose-empty-test");
         let config_root = root.join(".devcontainer");
@@ -1331,6 +1339,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn probe_id_labels_handles_stopped_engine_match_and_missing_engine_match() {
         let root = unique_temp_dir("devcontainer-discovery-probe-engine-stopped-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1399,6 +1408,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_engine_container_reports_lookup_errors() {
         let root = unique_temp_dir("devcontainer-discovery-engine-lookup-errors-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1469,6 +1479,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_engine_container_reuses_running_starts_stopped_and_creates_missing() {
         let root = unique_temp_dir("devcontainer-discovery-engine-paths-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1613,6 +1624,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_engine_container_removes_running_container_when_requested() {
         let root = unique_temp_dir("devcontainer-discovery-engine-remove-running-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1672,6 +1684,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_engine_container_removes_stopped_container_when_requested() {
         let root = unique_temp_dir("devcontainer-discovery-engine-remove-stopped-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -1727,6 +1740,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_removes_stopped_container_when_requested() {
         let root = unique_temp_dir("devcontainer-discovery-compose-remove-stopped-test");
         let config_root = root.join(".devcontainer");
@@ -1804,6 +1818,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_removes_running_container_when_requested() {
         let root = unique_temp_dir("devcontainer-discovery-compose-remove-running-test");
         let config_root = root.join(".devcontainer");
@@ -1886,6 +1901,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_refreshes_stopped_container_without_recreating() {
         let root = unique_temp_dir("devcontainer-discovery-compose-refresh-stopped-test");
         let config_root = root.join(".devcontainer");
@@ -1973,6 +1989,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_creates_missing_container_and_honors_expect_existing() {
         let root = unique_temp_dir("devcontainer-discovery-compose-create-test");
         let config_root = root.join(".devcontainer");
@@ -2056,6 +2073,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_reports_logs_when_created_service_is_not_running() {
         let root = unique_temp_dir("devcontainer-discovery-compose-missing-after-up-test");
         let config_root = root.join(".devcontainer");
@@ -2162,6 +2180,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn compose_startup_failure_reports_missing_service_and_empty_failing_logs() {
         let root = unique_temp_dir("devcontainer-discovery-compose-missing-service-test");
         let config_root = root.join(".devcontainer");
@@ -2228,6 +2247,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn compose_startup_failure_reports_unavailable_logs() {
         let root = unique_temp_dir("devcontainer-discovery-compose-logs-unavailable-test");
         let config_root = root.join(".devcontainer");
@@ -2296,6 +2316,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn compose_startup_failure_truncates_large_diagnostics() {
         let root = unique_temp_dir("devcontainer-discovery-compose-truncate-diagnostics-test");
         let config_root = root.join(".devcontainer");
@@ -2371,6 +2392,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_reports_logs_when_refreshed_service_is_not_running() {
         let root = unique_temp_dir("devcontainer-discovery-compose-refresh-missing-test");
         let config_root = root.join(".devcontainer");
@@ -2464,6 +2486,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_marks_changed_container_id_as_created() {
         let root = unique_temp_dir("devcontainer-discovery-compose-refresh-created-test");
         let config_root = root.join(".devcontainer");
@@ -2535,6 +2558,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn ensure_compose_container_propagates_refresh_label_inspect_errors() {
         let root = unique_temp_dir("devcontainer-discovery-compose-refresh-error-test");
         let config_root = root.join(".devcontainer");
@@ -2601,6 +2625,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn windows_target_lookup_uses_normalized_default_label_fallback() {
         let root = unique_temp_dir("devcontainer-discovery-windows-fallback-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -2656,6 +2681,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn normalized_default_label_lookup_scans_candidates_and_prefers_current_match() {
         let root = unique_temp_dir("devcontainer-discovery-current-test");
         fs::create_dir_all(&root).expect("root dir");
@@ -2717,6 +2743,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn normalized_default_label_lookup_returns_legacy_match() {
         let root = unique_temp_dir("devcontainer-discovery-legacy-test");
         fs::create_dir_all(&root).expect("root dir");

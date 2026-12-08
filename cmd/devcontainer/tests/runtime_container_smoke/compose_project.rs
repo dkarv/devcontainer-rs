@@ -15,6 +15,7 @@ fn write_executable_script(path: &Path, body: &str) {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_uses_custom_compose_project_name_from_compose_file() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -50,6 +51,7 @@ fn up_uses_custom_compose_project_name_from_compose_file() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_reads_compose_project_name_from_compose_directory_dotenv() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -93,6 +95,7 @@ fn up_reads_compose_project_name_from_compose_directory_dotenv() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_prefers_compose_project_name_from_process_environment() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -133,6 +136,7 @@ fn up_prefers_compose_project_name_from_process_environment() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_expands_plain_dollar_compose_project_names() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -168,6 +172,7 @@ fn up_expands_plain_dollar_compose_project_names() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_uses_default_compose_files_when_docker_compose_file_array_is_empty() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -221,6 +226,7 @@ fn up_uses_default_compose_files_when_docker_compose_file_array_is_empty() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_resolves_compose_file_env_paths_relative_to_workspace_when_array_is_empty() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -263,6 +269,7 @@ fn up_resolves_compose_file_env_paths_relative_to_workspace_when_array_is_empty(
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_falls_back_to_docker_compose_when_docker_compose_subcommand_is_unavailable() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

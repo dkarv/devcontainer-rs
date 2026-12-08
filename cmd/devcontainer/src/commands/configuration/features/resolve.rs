@@ -1221,6 +1221,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_feature_support_reports_resolution_errors_from_roots_dependencies_and_overrides() {
         let workspace = crate::test_support::unique_temp_dir("devcontainer-resolve-errors");
         let config_root = workspace.join(".devcontainer");
@@ -1614,6 +1615,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_feature_spec_covers_generic_sources_locked_digest_and_tarball_integrity() {
         let workspace = crate::test_support::unique_temp_dir("devcontainer-resolve-generic");
         let config_root = workspace.join(".devcontainer");
@@ -1740,6 +1742,7 @@ printf fixture > "$out"
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn direct_tarball_integrity_reports_success_and_failures() {
         let curl_success = r#"#!/bin/sh
 out=

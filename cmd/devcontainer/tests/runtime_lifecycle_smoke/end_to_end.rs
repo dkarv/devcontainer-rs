@@ -5,6 +5,7 @@ use std::fs;
 use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn lifecycle_flow_runs_across_up_exec_run_user_commands_and_set_up() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

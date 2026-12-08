@@ -7,6 +7,7 @@ use std::fs;
 use support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_with_config_uses_the_config_workspace_for_lookup_and_workdir() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -51,6 +52,7 @@ fn exec_with_config_uses_the_config_workspace_for_lookup_and_workdir() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn nested_config_exec_uses_workspace_root_and_config_label() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -109,6 +111,7 @@ fn nested_config_exec_uses_workspace_root_and_config_label() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn environment_config_exec_uses_nested_config_identity() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -165,6 +168,7 @@ fn environment_config_exec_uses_nested_config_identity() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_reports_attempted_workspace_and_config_when_labels_do_not_match() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -220,6 +224,7 @@ fn exec_reports_attempted_workspace_and_config_when_labels_do_not_match() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_from_workspace_directory_loads_local_config() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -276,6 +281,7 @@ fn exec_from_workspace_directory_loads_local_config() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_with_override_config_uses_override_contents_and_workspace_config_labels() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

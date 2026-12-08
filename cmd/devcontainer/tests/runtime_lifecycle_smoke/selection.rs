@@ -5,6 +5,7 @@ use std::fs;
 use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_runs_initialize_command_before_starting_container() {
     let harness = RuntimeHarness::new();
     let initialize_marker = harness.root.join("initialize.marker");
@@ -44,6 +45,7 @@ fn up_runs_initialize_command_before_starting_container() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn skip_post_create_skips_post_start_and_post_attach() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -71,6 +73,7 @@ fn skip_post_create_skips_post_start_and_post_attach() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn skip_non_blocking_stops_after_default_wait_for() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -103,6 +106,7 @@ fn skip_non_blocking_stops_after_default_wait_for() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn skip_non_blocking_respects_wait_for_post_start() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

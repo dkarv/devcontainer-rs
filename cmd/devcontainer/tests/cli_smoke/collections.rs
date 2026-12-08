@@ -12,6 +12,7 @@ use crate::support::test_support::{devcontainer_command, unique_temp_dir};
 const DEFAULT_PUBLISHED_TEMPLATE_BASE_IMAGE: &str = "docker.io/library/debian:bookworm-slim";
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn features_test_array_filters_use_the_default_project_folder() {
     let harness = RuntimeHarness::new();
     let workspace = harness.root.join("feature-project");
@@ -105,6 +106,7 @@ fn collection_positionals_work_after_options() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn features_test_emits_a_local_report() {
     let harness = RuntimeHarness::new();
     let workspace = harness.root.join("feature-project");
@@ -149,6 +151,7 @@ fn features_test_emits_a_local_report() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn features_test_fails_when_a_test_script_fails() {
     let harness = RuntimeHarness::new();
     let workspace = harness.root.join("feature-project");
@@ -185,6 +188,7 @@ fn features_test_fails_when_a_test_script_fails() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn features_test_quiet_suppresses_local_report_output() {
     let harness = RuntimeHarness::new();
     let workspace = harness.root.join("feature-project");
@@ -222,6 +226,7 @@ fn features_test_quiet_suppresses_local_report_output() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn features_test_supports_build_scenarios_remote_user_and_duplicate_env() {
     let harness = RuntimeHarness::new();
     let workspace = harness.root.join("feature-project");

@@ -632,6 +632,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn runtime_image_name_pull_always_refreshes_plain_source_images() {
         let root = unique_temp_dir("devcontainer-runtime-image-name-pull");
         let resolved = resolved_config(
@@ -665,6 +666,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn runtime_image_name_reports_pull_failures_for_plain_source_images() {
         let root = unique_temp_dir("devcontainer-runtime-image-name-pull-failure");
         let resolved = resolved_config(
@@ -692,6 +694,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn pull_always_refreshes_remote_build_bases_without_pulling_generated_feature_tags() {
         let root = unique_temp_dir("devcontainer-build-feature-pull");
         write_local_feature(&root, "local-feature", json!({}));
@@ -738,6 +741,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn pull_always_refreshes_remote_image_under_feature_builds() {
         let root = unique_temp_dir("devcontainer-image-feature-pull");
         write_local_feature(&root, "local-feature", json!({}));
@@ -772,6 +776,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_image_propagates_feature_build_failures_for_image_configs() {
         let root = unique_temp_dir("devcontainer-image-feature-build-failure");
         write_local_feature(&root, "local-feature", json!({}));
@@ -812,6 +817,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn runtime_image_name_reports_feature_resolution_errors() {
         let root = unique_temp_dir("devcontainer-runtime-image-name-feature-error");
         let resolved = resolved_config(
@@ -830,6 +836,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn runtime_image_name_delegates_compose_configs() {
         let root = unique_temp_dir("devcontainer-runtime-compose-image-name");
         let config_dir = root.join(".devcontainer");
@@ -875,6 +882,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn runtime_image_name_delegates_build_configs_to_native_build() {
         let root = unique_temp_dir("devcontainer-runtime-build-image-name");
         let resolved = resolved_config(
@@ -963,6 +971,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_image_reports_feature_resolution_errors() {
         let root = unique_temp_dir("devcontainer-build-image-feature-error");
         let resolved = resolved_config(
@@ -981,6 +990,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_image_reports_base_engine_failures() {
         let root = unique_temp_dir("devcontainer-build-base-failure");
         let resolved = resolved_config(
@@ -1042,6 +1052,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_base_image_defaults_context_to_dockerfile_parent() {
         let root = unique_temp_dir("devcontainer-build-context");
         let config_root = root.join(".devcontainer");
@@ -1093,6 +1104,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_image_builds_base_image_with_args_and_pushes_successfully() {
         let root = unique_temp_dir("devcontainer-build-base-success");
         let resolved = resolved_config(
@@ -1139,6 +1151,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_base_image_defaults_build_shape_and_accepts_docker_file_alias() {
         let root = unique_temp_dir("devcontainer-build-base-defaults");
         let resolved = resolved_config(
@@ -1180,6 +1193,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_base_image_uses_default_build_definition_when_called_without_build_config() {
         let root = unique_temp_dir("devcontainer-build-base-empty-config");
         let resolved = resolved_config(&root, json!({}));
@@ -1209,6 +1223,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_image_layers_features_over_image_configs() {
         let root = unique_temp_dir("devcontainer-build-image-feature-success");
         write_local_feature(
@@ -1283,6 +1298,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_image_layers_features_over_build_configs() {
         let root = unique_temp_dir("devcontainer-build-feature-success");
         write_local_feature(&root, "local-feature", json!({}));
@@ -1326,6 +1342,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_feature_image_succeeds_and_cleans_up_empty_feature_contexts() {
         let root = unique_temp_dir("devcontainer-feature-build-success");
         let log = root.join("engine.log");
@@ -1368,6 +1385,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn maybe_push_image_pushes_when_requested() {
         let root = unique_temp_dir("devcontainer-build-push-success");
         let log = root.join("engine.log");
@@ -1391,6 +1409,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn build_feature_image_reports_engine_failures() {
         let root = unique_temp_dir("devcontainer-feature-build-failure");
         let engine = write_engine_script(
@@ -1442,6 +1461,7 @@ exit 0
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn maybe_push_image_reports_engine_failures() {
         let root = unique_temp_dir("devcontainer-build-push-failure");
         let engine = write_engine_script(

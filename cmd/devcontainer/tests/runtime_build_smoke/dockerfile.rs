@@ -5,6 +5,7 @@ use std::fs;
 use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_invokes_podman_for_dockerfile_configs() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -45,6 +46,7 @@ fn build_invokes_podman_for_dockerfile_configs() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_forwards_output_and_false_push_to_the_terminal_engine_build() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -135,6 +137,7 @@ fn build_rejects_output_with_effective_push_before_engine_work() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_passes_configured_build_args_to_the_engine() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -170,6 +173,7 @@ fn build_passes_configured_build_args_to_the_engine() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_never_buildkit_sets_engine_env() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -205,6 +209,7 @@ fn build_never_buildkit_sets_engine_env() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_honors_build_no_cache() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

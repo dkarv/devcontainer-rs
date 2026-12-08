@@ -6,6 +6,7 @@ use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness}
 use crate::support::workspace_fixture::WorkspaceFixture;
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_installs_dotfiles_between_post_create_and_post_start() {
     let harness = RuntimeHarness::new();
     let workspace = WorkspaceFixture::new(harness.workspace());
@@ -53,6 +54,7 @@ fn up_installs_dotfiles_between_post_create_and_post_start() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_installs_dotfiles_from_environment_defaults() {
     let harness = RuntimeHarness::new();
     let workspace = WorkspaceFixture::new(harness.workspace());
@@ -101,6 +103,7 @@ fn up_installs_dotfiles_from_environment_defaults() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn dotfiles_marker_skips_reinstall_on_followup_lifecycle_runs() {
     let harness = RuntimeHarness::new();
     let workspace = WorkspaceFixture::new(harness.workspace());
@@ -168,6 +171,7 @@ fn dotfiles_marker_skips_reinstall_on_followup_lifecycle_runs() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn run_user_commands_stops_for_personalization_before_post_start_and_post_attach() {
     let harness = RuntimeHarness::new();
     let workspace = WorkspaceFixture::new(harness.workspace());

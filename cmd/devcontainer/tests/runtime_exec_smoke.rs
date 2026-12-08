@@ -8,6 +8,7 @@ use std::fs;
 use support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_accepts_global_options_before_its_payload() {
     let harness = RuntimeHarness::new();
     let fake_podman = harness.fake_podman.to_string_lossy().to_string();
@@ -34,6 +35,7 @@ fn exec_accepts_global_options_before_its_payload() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_stops_global_parsing_at_its_first_payload_positional() {
     let harness = RuntimeHarness::new();
     let fake_podman = harness.fake_podman.to_string_lossy().to_string();
@@ -67,6 +69,7 @@ fn exec_stops_global_parsing_at_its_first_payload_positional() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_stops_global_parsing_at_its_separator() {
     let harness = RuntimeHarness::new();
     let fake_podman = harness.fake_podman.to_string_lossy().to_string();
@@ -93,6 +96,7 @@ fn exec_stops_global_parsing_at_its_separator() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_separator_preserves_payload_options() {
     let harness = RuntimeHarness::new();
     let fake_podman = harness.fake_podman.to_string_lossy().to_string();
@@ -127,6 +131,7 @@ fn exec_separator_preserves_payload_options() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn interactive_exec_attaches_stdin() {
     let harness = RuntimeHarness::new();
     let fake_podman = harness.fake_podman.to_string_lossy().to_string();
@@ -155,6 +160,7 @@ fn interactive_exec_attaches_stdin() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_with_container_id_uses_metadata_for_context() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");
@@ -215,6 +221,7 @@ fn exec_with_container_id_uses_metadata_for_context() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_persists_metadata_for_followup_exec_with_container_id() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -265,6 +272,7 @@ fn up_persists_metadata_for_followup_exec_with_container_id() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn compose_up_persists_metadata_for_followup_exec_with_container_id() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -321,6 +329,7 @@ fn compose_up_persists_metadata_for_followup_exec_with_container_id() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_can_omit_config_remote_env_from_persisted_metadata() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -372,6 +381,7 @@ fn up_can_omit_config_remote_env_from_persisted_metadata() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_injects_secrets_file_environment() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");
@@ -429,6 +439,7 @@ fn exec_injects_secrets_file_environment() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_derives_home_from_passwd_when_container_home_is_unwritable() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");
@@ -486,6 +497,7 @@ fn exec_derives_home_from_passwd_when_container_home_is_unwritable() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_derives_home_from_container_user_when_devcontainer_user_is_unset() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -542,6 +554,7 @@ fn exec_derives_home_from_container_user_when_devcontainer_user_is_unset() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_keeps_explicit_remote_env_home() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");
@@ -601,6 +614,7 @@ fn exec_keeps_explicit_remote_env_home() {
 
 /// Numeric-looking process arguments must retain their exact spelling.
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_preserves_numeric_arguments_verbatim() {
     let harness = RuntimeHarness::new();
     let output = harness.run(

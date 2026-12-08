@@ -2923,6 +2923,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn public_digest_and_registry_tag_helpers_use_fixture_and_curl_paths() {
         let digest = "sha256:a00aa292592a8df58a940d6f6dfcf2bfd3efab145f62a17ccb12656528793134";
         let artifact = super::resolve_feature_artifact_with_digest(
@@ -3423,6 +3424,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn registry_auth_retry_sends_basic_to_token_service_then_bearer_to_manifest() {
         let mut env_guard = crate::test_support::process_env_guard();
         env_guard.set_var("DEVCONTAINERS_OCI_AUTH", "registry.example.com|user|secret");
@@ -3826,6 +3828,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn hardened_redirected_challenge_does_not_reuse_registry_credentials() {
         let mut env_guard = crate::test_support::process_env_guard();
         env_guard.set_var(
@@ -4112,6 +4115,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn configured_registry_authorization_reads_env_and_docker_config_shapes() {
         let mut env_guard = crate::test_support::process_env_guard();
         let config_dir = crate::test_support::unique_temp_dir("devcontainer-oci-auth");
@@ -4260,6 +4264,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn environment_oci_auth_selects_only_a_well_formed_matching_context() {
         let mut env_guard = crate::test_support::process_env_guard();
         env_guard.set_var(
@@ -4336,6 +4341,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn configured_registry_authorization_reads_credential_helpers_and_restores_env() {
         let mut env_guard = crate::test_support::process_env_guard();
         let config_dir = crate::test_support::unique_temp_dir("devcontainer-oci-helper-config");
@@ -4433,6 +4439,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn identity_token_is_exchanged_as_refresh_token_then_retried_anonymously() {
         let mut env_guard = crate::test_support::process_env_guard();
         let config_dir = crate::test_support::unique_temp_dir("devcontainer-oci-refresh-token");
@@ -4533,6 +4540,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn curl_transport_reports_process_failures_without_network() {
         let missing_bin_dir = crate::test_support::unique_temp_dir("devcontainer-oci-curl-missing");
         fs::create_dir_all(&missing_bin_dir).expect("missing bin dir");
@@ -4566,6 +4574,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn curl_transport_disables_curlrc_before_any_other_argument() {
         let bin_dir = crate::test_support::unique_temp_dir("devcontainer-oci-curlrc");
         fs::create_dir_all(&bin_dir).expect("bin dir");
@@ -4603,6 +4612,7 @@ printf '200'
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn curl_transport_preserves_effective_url_and_redirect_state() {
         let bin_dir = crate::test_support::unique_temp_dir("devcontainer-oci-curl-effective-url");
         fs::create_dir_all(&bin_dir).expect("bin dir");
@@ -4640,6 +4650,7 @@ printf '401\nhttps://challenge.example/v2/test/manifests/latest\n1'
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn curl_transport_supports_post_modes_and_rejects_header_newlines() {
         let error = CurlTransport
             .get(

@@ -168,6 +168,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn native_only_mode_reads_environment_switch() {
         let mut env = process_env_guard();
         env.set_var(NATIVE_ONLY_ENV_VAR, "yes");

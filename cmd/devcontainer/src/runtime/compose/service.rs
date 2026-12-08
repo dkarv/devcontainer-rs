@@ -427,6 +427,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn compose_files_default_to_standard_files_and_optional_override() {
         let mut env_guard = crate::test_support::process_env_guard();
         env_guard.remove_var("COMPOSE_FILE");
@@ -468,6 +469,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn compose_files_ignore_dotenv_without_compose_file() {
         let mut env_guard = crate::test_support::process_env_guard();
         env_guard.remove_var("COMPOSE_FILE");

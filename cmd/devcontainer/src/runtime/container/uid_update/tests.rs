@@ -178,6 +178,7 @@ fn uid_update_details_use_a_local_tag_for_digest_pinned_images() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_pulls_missing_image_before_uid_update() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.exit", "1\n");
@@ -222,6 +223,7 @@ fn prepare_up_image_pulls_missing_image_before_uid_update() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_uses_run_args_user_for_uid_update_selection() {
     let fixture = FakeEngineFixture::new();
     fixture.write(
@@ -251,6 +253,7 @@ fn prepare_up_image_uses_run_args_user_for_uid_update_selection() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_preserves_the_inspected_platform_for_uid_update_builds() {
     let fixture = FakeEngineFixture::new();
     fixture.write(
@@ -282,6 +285,7 @@ fn prepare_up_image_preserves_the_inspected_platform_for_uid_update_builds() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn pull_always_does_not_force_pull_the_generated_uid_image() {
     let fixture = FakeEngineFixture::new();
     fixture.write(
@@ -308,6 +312,7 @@ fn pull_always_does_not_force_pull_the_generated_uid_image() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_prefixes_local_podman_base_images_with_localhost() {
     let fixture = FakeEngineFixture::new();
     fixture.write(
@@ -342,6 +347,7 @@ fn prepare_up_image_prefixes_local_podman_base_images_with_localhost() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_retries_image_inspect_without_variant_template_for_podman() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect-with-variant.exit", "1\n");
@@ -384,6 +390,7 @@ fn prepare_up_image_retries_image_inspect_without_variant_template_for_podman() 
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_uses_compose_service_user_for_uid_update_selection() {
     let fixture = FakeEngineFixture::new();
     fixture.write(
@@ -449,6 +456,7 @@ fn prepare_up_image_reports_compose_user_lookup_errors() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_skips_non_updatable_users_and_missing_local_images() {
     let root_user_fixture = FakeEngineFixture::new();
     let workspace = root_user_fixture.root.join("workspace");
@@ -532,6 +540,7 @@ fn parse_image_inspect_details_defaults_empty_user_and_platform() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_reports_build_failures() {
     let fixture = FakeEngineFixture::new();
     fixture.write(
@@ -557,6 +566,7 @@ fn prepare_up_image_reports_build_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_reports_image_inspect_failures() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.exit", "1\n");
@@ -606,6 +616,7 @@ fn inspect_image_details_without_variant_reports_engine_spawn_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_reports_variant_retry_failures() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect-with-variant.exit", "1\n");
@@ -637,6 +648,7 @@ fn prepare_up_image_reports_variant_retry_failures() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_skips_when_variant_retry_reports_missing_local_image() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect-with-variant.exit", "1\n");
@@ -664,6 +676,7 @@ fn prepare_up_image_skips_when_variant_retry_reports_missing_local_image() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn prepare_up_image_reports_pull_failures() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.exit", "1\n");
@@ -729,6 +742,7 @@ fn uid_update_base_image_detects_podman_from_env_engine_path() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn command_stdout_reports_stderr_on_failure() {
     let error = command_stdout("/bin/sh", &["-c", "printf 'boom' >&2; exit 3"])
         .expect_err("command failure should return stderr");
@@ -737,6 +751,7 @@ fn command_stdout_reports_stderr_on_failure() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn command_stdout_returns_trimmed_stdout_on_success() {
     assert_eq!(
         command_stdout("/bin/sh", &["-c", "printf '  ok  \n'"]).expect("stdout"),
@@ -977,6 +992,7 @@ fn from_args_without_default(dockerfile: &str) -> Vec<String> {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_image_user_preserves_named_numeric_and_group_users() {
     for user in ["developer", "1234", "developer:1234", "root"] {
         let fixture = FakeEngineFixture::new();
@@ -992,6 +1008,7 @@ fn feature_image_user_preserves_named_numeric_and_group_users() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_image_user_defaults_empty_user_to_root() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.stdout", "\nlinux/amd64\n");
@@ -1002,6 +1019,7 @@ fn feature_image_user_defaults_empty_user_to_root() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_image_user_pulls_missing_base_image() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.exit", "1\n");
@@ -1018,6 +1036,7 @@ fn feature_image_user_pulls_missing_base_image() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_image_user_reports_missing_image_after_pull() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.exit", "1\n");
@@ -1033,6 +1052,7 @@ fn feature_image_user_reports_missing_image_after_pull() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn feature_image_user_propagates_inspection_errors() {
     let fixture = FakeEngineFixture::new();
     fixture.write("image-inspect.exit", "1\n");

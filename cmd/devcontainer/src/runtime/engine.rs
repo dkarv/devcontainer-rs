@@ -388,6 +388,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn detects_wslc_from_the_engine_version_banner() {
         let root = crate::test_support::unique_temp_dir("devcontainer-wslc-engine-test");
         std::fs::create_dir_all(&root).expect("root");

@@ -485,6 +485,7 @@ fn publish_defaults_layout_next_to_collection_target_parent() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "asserts POSIX error text")]
 fn publish_reports_layout_write_failures() {
     let root = unique_temp_dir();
     let output_path = root.join("blocked-layout");

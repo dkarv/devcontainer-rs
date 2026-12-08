@@ -397,6 +397,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn combined_remote_env_with_home_resolves_home_from_container_details() {
         let root = unique_temp_dir("devcontainer-user-resolution-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -481,6 +482,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn combined_remote_env_with_home_uses_writable_container_home() {
         let root = unique_temp_dir("devcontainer-user-resolution-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -521,6 +523,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_home_missing_or_writable_runs_as_configured_user() {
         let root = unique_temp_dir("devcontainer-user-resolution-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -543,6 +546,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_home_missing_or_writable_returns_false_for_unwritable_home() {
         let root = unique_temp_dir("devcontainer-user-resolution-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -578,6 +582,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspected_container_details_reports_invalid_json() {
         let root = unique_temp_dir("devcontainer-user-resolution-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -597,6 +602,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn passwd_and_inspect_helpers_report_engine_failures() {
         let root = unique_temp_dir("devcontainer-user-resolution-test");
         fs::create_dir_all(&root).expect("temp root");

@@ -359,6 +359,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_engine_runtime_passes_build_run_exec_and_remove_arguments() {
         let root = crate::test_support::unique_temp_dir("feature-test-runtime");
         let engine = write_engine_script(&root, None);
@@ -409,6 +410,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_engine_runtime_uses_wslc_compatible_workspace_mount() {
         let root = crate::test_support::unique_temp_dir("feature-test-wslc-runtime");
         fs::create_dir_all(&root).expect("runtime test root");
@@ -465,6 +467,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_engine_runtime_reports_unrepresentable_wslc_workspace_mount() {
         let root = crate::test_support::unique_temp_dir("feature-test-wslc-mount-error");
         fs::create_dir_all(&root).expect("runtime test root");
@@ -495,6 +498,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_engine_runtime_omits_optional_exec_arguments_when_absent() {
         let root = crate::test_support::unique_temp_dir("feature-test-runtime");
         let engine = write_engine_script(&root, None);
@@ -514,6 +518,7 @@ esac
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn container_engine_runtime_reports_build_run_and_remove_failures() {
         for (command, operation) in [
             ("build", "build failed"),

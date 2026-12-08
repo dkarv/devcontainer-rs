@@ -6,6 +6,7 @@ use std::process::Command;
 use crate::support::runtime_harness::{write_devcontainer_config, RuntimeHarness};
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_starts_a_container_and_exec_runs_inside_it() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -66,6 +67,7 @@ fn up_starts_a_container_and_exec_runs_inside_it() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_pull_always_refreshes_the_source_without_pulling_the_final_tag() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -95,6 +97,7 @@ fn up_pull_always_refreshes_the_source_without_pulling_the_final_tag() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_pull_always_honors_explicit_true_and_false_values() {
     for (arguments, should_pull) in [
         (vec!["--pull-always", "true"], true),
@@ -134,6 +137,7 @@ fn up_pull_always_honors_explicit_true_and_false_values() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_succeeds_with_env_backed_runtime_defaults() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -179,6 +183,7 @@ fn up_succeeds_with_env_backed_runtime_defaults() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn explicit_cli_runtime_flags_override_conflicting_env_defaults() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -243,6 +248,7 @@ fn up_reports_missing_default_engine_with_actionable_guidance() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_uses_workspace_mount_target_for_remote_workdir_when_workspace_folder_is_omitted() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -274,6 +280,7 @@ fn up_uses_workspace_mount_target_for_remote_workdir_when_workspace_folder_is_om
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_applies_feature_runtime_metadata_to_container_creation() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -324,6 +331,7 @@ fn up_applies_feature_runtime_metadata_to_container_creation() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_emits_config_mounts_before_cli_mounts() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -398,6 +406,7 @@ fn up_rejects_invalid_cli_mount_before_engine_invocation() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_adds_gpu_flags_when_required_and_gpu_availability_is_all() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -427,6 +436,7 @@ fn up_adds_gpu_flags_when_required_and_gpu_availability_is_all() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_mounts_git_root_by_default_and_uses_subfolder_workdir() {
     let harness = RuntimeHarness::new();
     let repo_root = harness.root.join("repo");
@@ -471,6 +481,7 @@ fn up_mounts_git_root_by_default_and_uses_subfolder_workdir() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_honors_workspace_mount_flags_for_nested_workspaces() {
     let harness = RuntimeHarness::new();
     let repo_root = harness.root.join("repo");
@@ -521,6 +532,7 @@ fn up_honors_workspace_mount_flags_for_nested_workspaces() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_mounts_git_worktree_common_dir_when_requested() {
     let harness = RuntimeHarness::new();
     let repo_root = harness.root.join("repo");
@@ -573,6 +585,7 @@ fn up_mounts_git_worktree_common_dir_when_requested() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_rebases_git_worktree_common_dir_for_configured_workspace_folder() {
     let harness = RuntimeHarness::new();
     let repo_root = harness.root.join("repo");

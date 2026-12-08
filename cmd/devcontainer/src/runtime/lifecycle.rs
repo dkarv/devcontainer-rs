@@ -517,6 +517,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_lifecycle_commands_executes_container_steps_and_dotfiles() {
         let root = unique_temp_dir("devcontainer-lifecycle-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -600,6 +601,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_lifecycle_commands_reports_container_command_failures() {
         let root = unique_temp_dir("devcontainer-lifecycle-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -628,6 +630,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_lifecycle_commands_reports_dotfiles_command_failures() {
         let root = unique_temp_dir("devcontainer-lifecycle-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -710,6 +713,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_process_group_reports_single_and_parallel_errors() {
         run_process_group(
             vec![

@@ -341,6 +341,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_uses_compose_container_id() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -373,6 +374,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_reports_compose_lookup_errors_and_missing_ids() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -430,6 +432,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_reports_compose_metadata_errors() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -465,6 +468,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_reloads_config_with_matched_legacy_id_labels() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -516,6 +520,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_reports_missing_matched_container() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -574,6 +579,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_reports_inspection_errors_without_config() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -600,6 +606,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_reports_feature_metadata_errors() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -629,6 +636,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_inspects_explicit_container_without_config() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -658,6 +666,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn resolve_existing_container_context_defaults_remote_workspace_without_inspected_mount() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         fs::create_dir_all(&root).expect("workspace");
@@ -819,6 +828,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn workspace_mount_for_args_preserves_git_root_source_for_nested_workspace_folder_targets() {
         let root = unique_temp_dir("devcontainer-runtime-context");
         let repo_root = root.join("repo");

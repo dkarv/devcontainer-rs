@@ -594,6 +594,7 @@ fn validate_lockfile_options_rejects_mutually_exclusive_flags() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "asserts POSIX error text")]
 fn lockfile_for_resolution_reports_non_file_lockfile_errors() {
     let root = unique_temp_dir();
     let config_dir = root.join(".devcontainer");

@@ -28,6 +28,7 @@ fn devcontainer_id_for_labels(workspace: &Path, labels: HashMap<String, String>)
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_preserves_custom_id_labels_for_followup_exec() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -77,6 +78,7 @@ fn up_preserves_custom_id_labels_for_followup_exec() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_reuses_existing_container_when_labels_match() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -104,6 +106,7 @@ fn up_reuses_existing_container_when_labels_match() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_reusing_running_container_skips_create_only_lifecycle_hooks() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -135,6 +138,7 @@ fn up_reusing_running_container_skips_create_only_lifecycle_hooks() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_resumes_stopped_containers_instead_of_creating_new_ones() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -175,6 +179,7 @@ fn up_resumes_stopped_containers_instead_of_creating_new_ones() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_remove_existing_container_recreates_the_container() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -203,6 +208,7 @@ fn up_remove_existing_container_recreates_the_container() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_expect_existing_container_fails_when_missing() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -238,6 +244,7 @@ fn up_expect_existing_container_fails_when_missing() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_reuse_applies_legacy_devcontainer_id_before_initialize_command() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

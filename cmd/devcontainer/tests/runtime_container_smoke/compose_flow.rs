@@ -74,6 +74,7 @@ fn pulled_images(invocations: &str) -> HashSet<&str> {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_starts_compose_services_and_exec_uses_compose_container_lookup() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -143,6 +144,7 @@ fn up_starts_compose_services_and_exec_uses_compose_container_lookup() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_pull_always_prepulls_with_the_default_podman_compose_wrapper() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -185,6 +187,7 @@ fn up_pull_always_prepulls_with_the_default_podman_compose_wrapper() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_pull_always_reports_underlying_engine_pull_failures_hidden_by_compose() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -228,6 +231,7 @@ fn up_pull_always_reports_underlying_engine_pull_failures_hidden_by_compose() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn pull_always_prepull_is_provider_neutral_for_explicit_compose_binaries() {
     for compose_name in ["docker-compose", "podman-compose"] {
         let harness = RuntimeHarness::new();
@@ -282,6 +286,7 @@ fn pull_always_prepull_is_provider_neutral_for_explicit_compose_binaries() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn pull_always_activates_profiled_run_services_without_wildcard_profile_support() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -343,6 +348,7 @@ fn pull_always_activates_profiled_run_services_without_wildcard_profile_support(
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn pull_always_does_not_pull_compose_generated_images() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -388,6 +394,7 @@ fn pull_always_does_not_pull_compose_generated_images() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn pull_always_refreshes_remote_run_services_and_dependencies_without_pulling_builds() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -430,6 +437,7 @@ fn pull_always_refreshes_remote_run_services_and_dependencies_without_pulling_bu
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn pull_always_refreshes_feature_source_and_image_sidecars_without_repulling_the_result() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -485,6 +493,7 @@ fn pull_always_refreshes_feature_source_and_image_sidecars_without_repulling_the
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_generated_override_preserves_compose_version_prefix() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -520,6 +529,7 @@ fn up_generated_override_preserves_compose_version_prefix() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_uses_root_remote_workspace_folder_when_compose_workspace_folder_is_omitted() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -552,6 +562,7 @@ fn up_uses_root_remote_workspace_folder_when_compose_workspace_folder_is_omitted
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_honors_run_services_and_includes_the_primary_service() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -584,6 +595,7 @@ fn up_honors_run_services_and_includes_the_primary_service() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_re_resolves_recreated_compose_container_ids() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -633,6 +645,7 @@ fn up_re_resolves_recreated_compose_container_ids() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_accepts_custom_compose_binary_for_compose_workspaces() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -713,6 +726,7 @@ fn exec_accepts_custom_compose_binary_for_compose_workspaces() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_uses_env_backed_engine_and_compose_paths_for_compose_workspaces() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -768,6 +782,7 @@ fn up_uses_env_backed_engine_and_compose_paths_for_compose_workspaces() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn exec_with_standalone_podman_compose_uses_engine_label_lookup() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -830,6 +845,7 @@ fn exec_with_standalone_podman_compose_uses_engine_label_lookup() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_reused_compose_service_preserves_legacy_devcontainer_id() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -892,6 +908,7 @@ fn up_reused_compose_service_preserves_legacy_devcontainer_id() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_expect_existing_compose_container_fails_when_missing() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -935,6 +952,7 @@ fn up_expect_existing_compose_container_fails_when_missing() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_remove_existing_compose_container_uses_engine_rm() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -978,6 +996,7 @@ fn up_remove_existing_compose_container_uses_engine_rm() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_resumes_stopped_compose_services_without_rerunning_create_hooks() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -1034,6 +1053,7 @@ fn up_resumes_stopped_compose_services_without_rerunning_create_hooks() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_reuses_existing_compose_container_with_no_recreate() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -1066,6 +1086,7 @@ fn up_reuses_existing_compose_container_with_no_recreate() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_expect_existing_compose_container_uses_no_recreate() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

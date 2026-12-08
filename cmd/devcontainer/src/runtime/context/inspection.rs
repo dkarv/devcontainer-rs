@@ -140,6 +140,7 @@ mod tests {
     use crate::test_support::{unique_temp_dir, write_executable_script};
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_container_context_reports_engine_stderr() {
         let root = unique_temp_dir("devcontainer-inspection-test");
         fs::create_dir_all(&root).expect("temp root");
@@ -175,6 +176,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_container_context_rejects_invalid_or_empty_inspect_json() {
         let invalid = inspect_context_with_payload("not json")
             .err()
@@ -188,6 +190,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_container_context_merges_metadata_labels_and_container_user() {
         let root = unique_temp_dir("devcontainer-inspection-test");
         let workspace = root.join("workspace");
@@ -234,6 +237,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_container_context_uses_mount_destination_without_metadata_workspace() {
         let payload = json!([{
             "Config": {
@@ -256,6 +260,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn inspect_container_context_preserves_metadata_user_over_inspected_user() {
         let metadata = json!({
             "remoteUser": "metadata-user"

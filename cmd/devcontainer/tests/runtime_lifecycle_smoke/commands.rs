@@ -27,6 +27,7 @@ fn devcontainer_id_for_labels(workspace: &Path, labels: HashMap<String, String>)
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn run_user_commands_resolves_container_ids_from_headered_ps_output() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -59,6 +60,7 @@ fn run_user_commands_resolves_container_ids_from_headered_ps_output() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn run_user_commands_with_container_id_loads_metadata_lifecycle_hooks() {
     let harness = RuntimeHarness::new();
     let inspect_path = harness.root.join("inspect.json");
@@ -108,6 +110,7 @@ fn run_user_commands_with_container_id_loads_metadata_lifecycle_hooks() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn lifecycle_commands_run_as_the_configured_remote_user() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -135,6 +138,7 @@ fn lifecycle_commands_run_as_the_configured_remote_user() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn set_up_and_run_user_commands_target_existing_containers() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -185,6 +189,7 @@ fn set_up_and_run_user_commands_target_existing_containers() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn compose_lifecycle_commands_honor_explicit_container_id() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -248,6 +253,7 @@ fn compose_lifecycle_commands_honor_explicit_container_id() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn lifecycle_commands_receive_secrets_from_file() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -287,6 +293,7 @@ fn lifecycle_commands_receive_secrets_from_file() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_configuration_orders_feature_lifecycle_hooks_before_devcontainer_hooks() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -331,6 +338,7 @@ fn up_configuration_orders_feature_lifecycle_hooks_before_devcontainer_hooks() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn run_user_commands_runs_feature_lifecycle_hooks_with_secrets() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -393,6 +401,7 @@ fn run_user_commands_runs_feature_lifecycle_hooks_with_secrets() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_lifecycle_commands_receive_derived_home() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -424,6 +433,7 @@ fn up_lifecycle_commands_receive_derived_home() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn up_lifecycle_commands_derive_home_from_container_user_when_devcontainer_user_is_unset() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -460,6 +470,7 @@ fn up_lifecycle_commands_derive_home_from_container_user_when_devcontainer_user_
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn lifecycle_array_commands_preserve_argument_boundaries() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -488,6 +499,7 @@ fn lifecycle_array_commands_preserve_argument_boundaries() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn object_lifecycle_commands_are_executed() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -520,6 +532,7 @@ fn object_lifecycle_commands_are_executed() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn run_user_commands_with_container_id_preserves_legacy_devcontainer_id_labels() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

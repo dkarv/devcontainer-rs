@@ -166,6 +166,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn captures_stdout_and_exit_status() {
         let result = run_process(&ProcessRequest {
             program: "/bin/sh".to_string(),
@@ -182,6 +183,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn returns_status_for_streaming_processes() {
         let status = run_process_streaming(&ProcessRequest {
             program: "/bin/sh".to_string(),
@@ -238,6 +240,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_process_applies_cwd_env_and_trace_logging() {
         let cwd = crate::test_support::unique_temp_dir("process-runner-cwd");
         std::fs::create_dir_all(&cwd).expect("cwd");
@@ -264,6 +267,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
     fn run_process_streaming_supports_debug_logging() {
         let status = run_process_streaming(&ProcessRequest {
             program: "/bin/sh".to_string(),

@@ -391,6 +391,7 @@ fn features_test_run_reports_discovery_errors() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn features_test_run_executes_successfully_with_configured_engine() {
     let root = write_basic_feature_project();
     let engine = write_successful_engine(&root);

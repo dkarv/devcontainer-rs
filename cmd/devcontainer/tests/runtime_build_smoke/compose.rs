@@ -29,6 +29,7 @@ fn generated_build_override_contents(harness: &RuntimeHarness) -> String {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_uses_compose_for_compose_build_services() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -70,6 +71,7 @@ fn build_uses_compose_for_compose_build_services() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_returns_default_compose_image_name_for_build_only_services() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -107,6 +109,7 @@ fn build_returns_default_compose_image_name_for_build_only_services() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_accepts_cache_from_for_compose_builds() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -157,6 +160,7 @@ fn build_accepts_cache_from_for_compose_builds() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn build_passes_no_cache_to_compose_builds() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();
@@ -195,6 +199,7 @@ fn build_passes_no_cache_to_compose_builds() {
 }
 
 #[test]
+#[cfg_attr(windows, ignore = "uses POSIX shell test doubles")]
 fn compose_build_layers_features_on_top_of_service_images() {
     let harness = RuntimeHarness::new();
     let workspace = harness.workspace();

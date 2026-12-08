@@ -290,7 +290,8 @@ fn git_worktree_common_dir_info(host_mount_folder: &Path) -> Option<GitWorktreeC
         .find_map(|line| line.strip_prefix("gitdir:"))
         .map(str::trim)?;
     let gitdir_path = Path::new(gitdir);
-    if gitdir_path.is_absolute() {
+    // Match `path.win32.isAbsolute`, which also treats rooted `/repo` paths as absolute.
+    if gitdir_path.is_absolute() || gitdir_path.has_root() {
         return None;
     }
 

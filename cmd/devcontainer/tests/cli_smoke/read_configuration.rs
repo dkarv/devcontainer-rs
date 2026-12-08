@@ -7,7 +7,9 @@ use std::process::Command;
 
 use serde_json::Value;
 
-use crate::support::test_support::{devcontainer_command, repo_root, unique_temp_dir};
+use crate::support::test_support::{
+    canonical_path, devcontainer_command, repo_root, unique_temp_dir,
+};
 
 fn run_read_configuration(
     args: &[&str],
@@ -103,6 +105,8 @@ fn read_configuration_loads_default_control_manifest_without_user_data_flag() {
 
     let output = devcontainer_command(None)
         .env("TMPDIR", &temp_root)
+        .env("TMP", &temp_root)
+        .env("TEMP", &temp_root)
         .args([
             "read-configuration",
             "--workspace-folder",
@@ -151,8 +155,7 @@ fn read_configuration_supports_upstream_subfolder_config() {
     );
     assert_eq!(
         payload["configuration"]["configFilePath"],
-        config
-            .canonicalize()
+        canonical_path(&config)
             .expect("canonical config")
             .to_string_lossy()
             .as_ref()
@@ -290,8 +293,7 @@ fn read_configuration_supports_override_config_without_workspace_devcontainer_fi
 
     assert!(output.status.success());
     assert_eq!(payload["configuration"]["image"], "alpine:3.20");
-    let expected_config = root
-        .canonicalize()
+    let expected_config = canonical_path(&root)
         .expect("canonical workspace")
         .join(".devcontainer")
         .join("devcontainer.json");
@@ -314,9 +316,7 @@ fn read_configuration_uses_git_root_mount_for_nested_workspaces() {
     let workspace = repo_root.join("packages").join("app");
     fs::create_dir_all(&workspace).expect("workspace dir");
     init_git_repo(&repo_root);
-    let expected_repo_root = repo_root
-        .canonicalize()
-        .unwrap_or_else(|_| repo_root.clone());
+    let expected_repo_root = canonical_path(&repo_root).unwrap_or_else(|_| repo_root.clone());
     fs::create_dir_all(workspace.join(".devcontainer")).expect("config dir");
     fs::write(
         workspace.join(".devcontainer").join("devcontainer.json"),
@@ -350,9 +350,7 @@ fn read_configuration_preserves_git_root_mount_for_nested_workspace_folder_targe
     let workspace = repo_root.join("packages").join("app");
     fs::create_dir_all(&workspace).expect("workspace dir");
     init_git_repo(&repo_root);
-    let expected_repo_root = repo_root
-        .canonicalize()
-        .unwrap_or_else(|_| repo_root.clone());
+    let expected_repo_root = canonical_path(&repo_root).unwrap_or_else(|_| repo_root.clone());
     fs::create_dir_all(workspace.join(".devcontainer")).expect("config dir");
     fs::write(
         workspace.join(".devcontainer").join("devcontainer.json"),
